@@ -17,7 +17,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M3 | Dataset engineering and data quality validation | **COMPLETED / APPROVED** (IAM acquisition BLOCKED pending owner) | Loaders work; integrity checks pass or report exceptions; IAM split integrity logic verified with synthetic fixtures; manifests reproducible; no leakage introduced; no fabricated statistics | MNIST real data validated (60k/10k); IAM manifests generated as blocked/empty; report at `reports/data_quality_report.md`. |
 | M4 | Preprocessing pipeline and CRNN-CTC model architecture | **COMPLETED** (pending owner approval) | Shared deterministic preprocessing; variable-width padded batches; CNN+BiLSTM+CTC device-aware model; greedy CTC decode; no training | 22 tests passing; manifests regenerated with updated config hash. No dataset download or model training. |
 | M4B | EDA and image preprocessing (user-labelled "Milestone 4"; distinct from M4 above) | **COMPLETED** (pending owner approval) | Figures from real samples; transformations justified; test data never augmented; no transcription mismatch; preprocessing tests pass | 27 tests passing; 5 MNIST figures generated; IAM EDA BLOCKED (data absent). |
-| M5+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M5 | CNN-based handwritten digit recognition (supporting MNIST experiment) | **COMPLETED** (pending owner approval) | Training executes; checkpoint reloads; test metrics from actual predictions; misclassified samples inspectable; tests pass | Accuracy 0.9884 on 10,000 test samples; 31 tests passing. Explicitly not line recognition. |
+| M6+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -107,6 +108,20 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M5 Verification Summary
+
+- **Objective completed:** Trained a compact CNN on MNIST, checkpointed it, evaluated on the untouched test split, and analyzed real misclassifications. Explicitly documented that this is not line recognition.
+- **Files created:** `handwriting-recognition/models/digit_cnn.py`, `handwriting-recognition/training/{__init__.py,mnist_digit.py}`, `handwriting-recognition/evaluation/{__init__.py,metrics.py,evaluate_digit.py}`, `handwriting-recognition/tests/test_digit_cnn.py`, `reports/digit_evaluation.md`, `reports/digit_error_analysis.md`, `reports/figures/mnist_digit_errors.png`, `docs/MNIST_DIGIT_BASELINE.md`.
+- **Files modified:** `configs/default.yaml` (digit training settings and report paths), `handwriting-recognition/config/loader.py`, `docs/PROJECT_STATUS.md`; manifests regenerated after config change.
+- **Training:** 3 epochs, batch 64, Adam lr 0.001, seeded 55,000/5,000 train/validation split, CPU. Best validation accuracy 0.9878.
+- **Test results (actual):** accuracy 0.9884; macro precision/recall/F1 0.9884; 116/10,000 misclassified; class-wise metrics and confusion matrix in `reports/digit_evaluation.md`.
+- **Checkpoint:** `models/saved/digit_cnn.pt` (gitignored) stores state dict, model config, class mapping, metadata and versions; reload verified by test.
+- **Bugs fixed during testing:** `torch.__version__` stored as a non-primitive `TorchVersion` object broke `weights_only=True` loading; now stored as `str`.
+- **Known limitations:** CPU-only; no line-recognition claim; no IAM data; checkpoint excluded from git by design.
+- **Next action:** Await owner approval before further milestones.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -118,3 +133,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-11-25 | Owner approved Milestone 3; IAM acquisition remains BLOCKED; awaiting next milestone prompt. |
 | 2026-11-25 | Milestone 4 preprocessing and CRNN-CTC architecture implemented; 22 tests passing; pending approval. |
 | 2026-12-06 | EDA and image-preprocessing milestone implemented; 27 tests passing; 5 real MNIST figures generated; IAM EDA blocked; pending approval. |
+| 2026-12-06 | MNIST digit CNN trained and evaluated (accuracy 0.9884); 31 tests passing; pending approval. |

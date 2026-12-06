@@ -205,6 +205,20 @@ def validate_config(config: Mapping[str, Any]) -> None:
         raise ConfigError("training.learning_rate must be a positive number")
     if not isinstance(training.get("epochs"), int) or training["epochs"] <= 0:
         raise ConfigError("training.epochs must be a positive integer")
+    digit_cfg = training.get("digit")
+    if not isinstance(digit_cfg, dict):
+        raise ConfigError("training.digit must be a mapping")
+    if not isinstance(digit_cfg.get("batch_size"), int) or digit_cfg["batch_size"] <= 0:
+        raise ConfigError("training.digit.batch_size must be a positive integer")
+    digit_lr = digit_cfg.get("learning_rate")
+    if not isinstance(digit_lr, (int, float)) or isinstance(digit_lr, bool) or digit_lr <= 0:
+        raise ConfigError("training.digit.learning_rate must be a positive number")
+    if not isinstance(digit_cfg.get("epochs"), int) or digit_cfg["epochs"] <= 0:
+        raise ConfigError("training.digit.epochs must be a positive integer")
+    if not isinstance(digit_cfg.get("validation_size"), int) or digit_cfg["validation_size"] <= 0:
+        raise ConfigError("training.digit.validation_size must be a positive integer")
+    if not isinstance(digit_cfg.get("checkpoint_name"), str) or not digit_cfg["checkpoint_name"]:
+        raise ConfigError("training.digit.checkpoint_name must be a non-empty string")
 
     model_cfg = config["model"]
     vocab = model_cfg.get("vocab")

@@ -23,6 +23,8 @@ paths:
   log_dir: handwriting-recognition/outputs/logs
   figures_dir: reports/figures
   analysis_report: reports/data_analysis_report.md
+  digit_report: reports/digit_evaluation.md
+  digit_error_report: reports/digit_error_analysis.md
 
 logging:
   level: INFO
@@ -95,6 +97,13 @@ training:
   validation_interval: 1
   checkpoint_interval: 1
   num_workers: 0
+  digit:
+    batch_size: 64
+    learning_rate: 0.001
+    epochs: 3
+    validation_size: 5000
+    checkpoint_name: digit_cnn.pt
+    num_workers: 0
 
 model:
   architecture: cnn_bilstm_ctc
