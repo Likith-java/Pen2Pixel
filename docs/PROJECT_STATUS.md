@@ -18,7 +18,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M4 | Preprocessing pipeline and CRNN-CTC model architecture | **COMPLETED** (pending owner approval) | Shared deterministic preprocessing; variable-width padded batches; CNN+BiLSTM+CTC device-aware model; greedy CTC decode; no training | 22 tests passing; manifests regenerated with updated config hash. No dataset download or model training. |
 | M4B | EDA and image preprocessing (user-labelled "Milestone 4"; distinct from M4 above) | **COMPLETED** (pending owner approval) | Figures from real samples; transformations justified; test data never augmented; no transcription mismatch; preprocessing tests pass | 27 tests passing; 5 MNIST figures generated; IAM EDA BLOCKED (data absent). |
 | M5 | CNN-based handwritten digit recognition (supporting MNIST experiment) | **COMPLETED** (pending owner approval) | Training executes; checkpoint reloads; test metrics from actual predictions; misclassified samples inspectable; tests pass | Accuracy 0.9884 on 10,000 test samples; 31 tests passing. Explicitly not line recognition. |
-| M6+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M6 | CNN-BiLSTM-CTC line recognition pipeline | **COMPLETED** (pending owner approval; real IAM training BLOCKED) | Forward pass works; CTC loss valid; CPU training executes; checkpoints resume; validation predictions generated; real measurements logged; IAM test never used | Synthetic IAM-format validation run completed; 35 tests passing. No IAM results claimed. |
+| M7+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -122,6 +123,20 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M6 Verification Summary
+
+- **Objective completed:** Implemented vocabulary handling, CRNN-CTC training with explicit CTC validation, custom collate, resumable checkpointing, greedy decoding and measured CPU training logs.
+- **Files created:** `handwriting-recognition/models/vocab.py`, `handwriting-recognition/dataset/iam_dataset.py`, `handwriting-recognition/training/{ctc_collate.py,line_ctc.py}`, `handwriting-recognition/evaluation/ctc_metrics.py`, `handwriting-recognition/tests/{ctc_fixture.py,test_line_ctc.py}`, `scripts/run_synthetic_line_training.py`, `docs/CTC_VOCABULARY.md`, `reports/synthetic_line_training.md`.
+- **Files modified:** `configs/default.yaml` (unknown token, line training settings), `handwriting-recognition/config/loader.py`, `docs/PROJECT_STATUS.md`; manifests regenerated after config change.
+- **IAM status:** BLOCKED — only empty `forms/` and `lines/` folders; no annotations or split files. No IAM training or metrics were fabricated.
+- **Synthetic validation run:** 8 train / 8 val generated line images, 2 epochs, batch 4, CPU, 24,539 parameters, best CER 0.9583 (meaningless pipeline check), epoch durations ~0.2 s, throughput 43–48 images/s, peak Python tracemalloc 0.3–0.4 MB.
+- **Bugs fixed during testing:** CTCLoss in PyTorch 2.15 requires `(T,B,C)` (no `batch_first`); checkpoint path now uses configured `paths.model_dir`; synthetic fixture folder layout corrected.
+- **Tests:** 35 passed. CTC infeasible alignments, unknown characters, target lengths, shapes and blank index are explicitly validated.
+- **Known limitations:** No real IAM data; no accuracy claim; `tracemalloc` is not total RSS; full IAM CPU training speed is not promised.
+- **Next action:** Await owner approval. Real training requires completing `docs/IAM_ACQUISITION.md`.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -134,3 +149,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-11-25 | Milestone 4 preprocessing and CRNN-CTC architecture implemented; 22 tests passing; pending approval. |
 | 2026-12-06 | EDA and image-preprocessing milestone implemented; 27 tests passing; 5 real MNIST figures generated; IAM EDA blocked; pending approval. |
 | 2026-12-06 | MNIST digit CNN trained and evaluated (accuracy 0.9884); 31 tests passing; pending approval. |
+| 2026-12-06 | CNN-BiLSTM-CTC line pipeline implemented and synthetically validated; 35 tests passing; real IAM training blocked. |

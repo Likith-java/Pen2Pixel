@@ -104,6 +104,16 @@ training:
     validation_size: 5000
     checkpoint_name: digit_cnn.pt
     num_workers: 0
+  line:
+    batch_size: 8
+    learning_rate: 0.001
+    epochs: 3
+    checkpoint_name: line_ctc.pt
+    log_path: reports/line_training_log.md
+    early_stopping_patience: 2
+    max_grad_norm: 5.0
+    max_train_samples: null
+    num_workers: 0
 
 model:
   architecture: cnn_bilstm_ctc
@@ -152,6 +162,8 @@ model:
     - ","
     - "'"
     - "-"
+    - "?"
+  unknown_token: "?"
   cnn_channels: [32, 64, 128]
   lstm_hidden_size: 256
   dropout: 0.1

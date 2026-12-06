@@ -219,6 +219,20 @@ def validate_config(config: Mapping[str, Any]) -> None:
         raise ConfigError("training.digit.validation_size must be a positive integer")
     if not isinstance(digit_cfg.get("checkpoint_name"), str) or not digit_cfg["checkpoint_name"]:
         raise ConfigError("training.digit.checkpoint_name must be a non-empty string")
+    line_cfg = training.get("line")
+    if not isinstance(line_cfg, dict):
+        raise ConfigError("training.line must be a mapping")
+    if not isinstance(line_cfg.get("batch_size"), int) or line_cfg["batch_size"] <= 0:
+        raise ConfigError("training.line.batch_size must be a positive integer")
+    line_lr = line_cfg.get("learning_rate")
+    if not isinstance(line_lr, (int, float)) or isinstance(line_lr, bool) or line_lr <= 0:
+        raise ConfigError("training.line.learning_rate must be a positive number")
+    if not isinstance(line_cfg.get("epochs"), int) or line_cfg["epochs"] <= 0:
+        raise ConfigError("training.line.epochs must be a positive integer")
+    if not isinstance(line_cfg.get("checkpoint_name"), str) or not line_cfg["checkpoint_name"]:
+        raise ConfigError("training.line.checkpoint_name must be a non-empty string")
+    if not isinstance(line_cfg.get("early_stopping_patience"), int) or line_cfg["early_stopping_patience"] < 0:
+        raise ConfigError("training.line.early_stopping_patience must be a non-negative integer")
 
     model_cfg = config["model"]
     vocab = model_cfg.get("vocab")
@@ -232,6 +246,9 @@ def validate_config(config: Mapping[str, Any]) -> None:
     blank_token = model_cfg.get("blank_token")
     if not isinstance(blank_token, str) or len(blank_token) != 1 or blank_token in vocab:
         raise ConfigError("model.blank_token must be a single character not present in model.vocab")
+    unknown_token = model_cfg.get("unknown_token")
+    if not isinstance(unknown_token, str) or len(unknown_token) != 1 or unknown_token not in vocab:
+        raise ConfigError("model.unknown_token must be a single character present in model.vocab")
     channels = model_cfg.get("cnn_channels")
     if not isinstance(channels, list) or not channels or not all(isinstance(c, int) and c > 0 for c in channels):
         raise ConfigError("model.cnn_channels must be a non-empty list of positive integers")
