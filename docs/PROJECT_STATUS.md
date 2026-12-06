@@ -19,7 +19,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M4B | EDA and image preprocessing (user-labelled "Milestone 4"; distinct from M4 above) | **COMPLETED** (pending owner approval) | Figures from real samples; transformations justified; test data never augmented; no transcription mismatch; preprocessing tests pass | 27 tests passing; 5 MNIST figures generated; IAM EDA BLOCKED (data absent). |
 | M5 | CNN-based handwritten digit recognition (supporting MNIST experiment) | **COMPLETED** (pending owner approval) | Training executes; checkpoint reloads; test metrics from actual predictions; misclassified samples inspectable; tests pass | Accuracy 0.9884 on 10,000 test samples; 31 tests passing. Explicitly not line recognition. |
 | M6 | CNN-BiLSTM-CTC line recognition pipeline | **COMPLETED** (pending owner approval; real IAM training BLOCKED) | Forward pass works; CTC loss valid; CPU training executes; checkpoints resume; validation predictions generated; real measurements logged; IAM test never used | Synthetic IAM-format validation run completed; 35 tests passing. No IAM results claimed. |
-| M7+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M7 | Model evaluation, error analysis and optimization | **COMPLETED** (writer-independent verification BLOCKED) | CER/WER/exact match correctly implemented; genuine predictions; controlled two-config comparison; test used once; limitations documented | CER 0.9890 / WER 0.9999 on 2,915 HF test lines; model effectively untrained. 37 tests passing. |
+| M8+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -137,6 +138,19 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M7 Verification Summary
+
+- **Objective completed:** Implemented CER/WER/exact-line evaluation, operation-level error analysis, controlled model comparison, experiment records and final model selection on the HF IAM-line mirror.
+- **Files created:** `dataset/hf_iam_dataset.py`, `evaluation/evaluate_hf_line.py`, `scripts/run_ctc_experiments.py`, `handwriting-recognition/tests/test_ctc_metrics.py`, `reports/ctc_experiments.md`, `reports/ctc_model_comparison.md`, `reports/ctc_final_evaluation.md`, `reports/ctc_error_analysis.md`, `reports/figures/ctc_error_examples.png`, `docs/CTC_EVALUATION.md`.
+- **Files modified:** `configs/default.yaml` (HF source, subsets, height 48, width cap 2560, report path), `config/loader.py` unchanged this milestone, `evaluation/ctc_metrics.py`, `training/line_ctc.py`, `tests/test_line_ctc.py`, `docs/HF_IAM_LINE_DATASET.md`, `docs/PROJECT_STATUS.md`; data manifests regenerated.
+- **Real results:** baseline val CER 1.0000; improved val CER 0.9897; selected improved by validation CER; final test CER 0.9890, WER 0.9999, exact match 0.0000 on 2,915 lines; 1,161 substitutions / 123,071 deletions / 0 insertions.
+- **Interpretation:** model is effectively untrained after one epoch on 1,000 samples; no meaningful recognition improvement is claimed. Error analysis documents under-training rather than spacing/punctuation failures.
+- **Writer split:** exact image-hash overlap across declared splits is zero, but **writer-independent evaluation is NOT verifiable** because the mirror has no writer IDs.
+- **Tests:** 37 passed after adding CTC metric tests.
+- **Next action:** Await owner approval. Official IAM with writer IDs is required to satisfy writer-independence acceptance.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -151,3 +165,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-06 | MNIST digit CNN trained and evaluated (accuracy 0.9884); 31 tests passing; pending approval. |
 | 2026-12-06 | CNN-BiLSTM-CTC line pipeline implemented and synthetically validated; 35 tests passing; real IAM training blocked. |
 | 2026-12-06 | Teklia IAM-line (Hugging Face) dataset downloaded and verified: declared splits match, zero image-hash overlap; writer-level integrity not verifiable; width cap issue documented. |
+| 2026-12-06 | Milestone 7 evaluation and controlled comparison completed; CER 0.9890/WER 0.9999 on genuine test predictions; writer-independence blocked; pending approval. |

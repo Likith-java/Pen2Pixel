@@ -29,6 +29,46 @@ def character_error_rate(references: Sequence[str], hypotheses: Sequence[str]) -
     return total_distance / max(total_chars, 1)
 
 
+def edit_operations(reference: Sequence[str], hypothesis: Sequence[str]) -> dict[str, int]:
+    """Count substitutions, deletions and insertions for one aligned pair."""
+    ref, hyp = list(reference), list(hypothesis)
+    rows = len(ref) + 1
+    cols = len(hyp) + 1
+    distance = [[0] * cols for _ in range(rows)]
+    for i in range(rows):
+        distance[i][0] = i
+    for j in range(cols):
+        distance[0][j] = j
+    for i in range(1, rows):
+        for j in range(1, cols):
+            cost = 0 if ref[i - 1] == hyp[j - 1] else 1
+            distance[i][j] = min(distance[i - 1][j] + 1, distance[i][j - 1] + 1, distance[i - 1][j - 1] + cost)
+
+    counts = {"substitutions": 0, "deletions": 0, "insertions": 0}
+    i, j = len(ref), len(hyp)
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and distance[i][j] == distance[i - 1][j - 1] + (0 if ref[i - 1] == hyp[j - 1] else 1):
+            if ref[i - 1] != hyp[j - 1]:
+                counts["substitutions"] += 1
+            i -= 1
+            j -= 1
+        elif i > 0 and distance[i][j] == distance[i - 1][j] + 1:
+            counts["deletions"] += 1
+            i -= 1
+        else:
+            counts["insertions"] += 1
+            j -= 1
+    return counts
+
+
+def exact_match_rate(references: Sequence[str], hypotheses: Sequence[str]) -> float:
+    """Fraction of pairs whose normalized strings match exactly."""
+    if not references:
+        return 0.0
+    matches = sum(1 for ref, hyp in zip(references, hypotheses) if ref == hyp)
+    return matches / len(references)
+
+
 def word_error_rate(references: Sequence[str], hypotheses: Sequence[str]) -> float:
     """Mean word edit distance divided by reference word count."""
     if not references:

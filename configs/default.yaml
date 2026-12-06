@@ -25,6 +25,7 @@ paths:
   analysis_report: reports/data_analysis_report.md
   digit_report: reports/digit_evaluation.md
   digit_error_report: reports/digit_error_analysis.md
+  ctc_final_report: reports/ctc_final_evaluation.md
 
 logging:
   level: INFO
@@ -68,8 +69,8 @@ preprocessing:
   deskew:
     enabled: false
     max_angle_degrees: 15
-  target_height_px: 64
-  max_output_width_px: 1024
+  target_height_px: 48
+  max_output_width_px: 2560
   on_overflow: error
   normalization_range: [0.0, 1.0]
 
@@ -164,8 +165,8 @@ model:
     - "-"
     - "?"
   unknown_token: "?"
-  cnn_channels: [32, 64, 128]
-  lstm_hidden_size: 256
+  cnn_channels: [16, 32]
+  lstm_hidden_size: 64
   dropout: 0.1
 
 dataset:
@@ -173,6 +174,9 @@ dataset:
   report_path: reports/data_quality_report.md
   iam_hf_root: handwriting-recognition/dataset/iam_hf
   iam_hf_report: reports/iam_hf_data_quality_report.md
+  line_source: hf
+  hf_train_subset: 1000
+  hf_val_subset: 200
   mnist:
     expected_rows: 28
     expected_cols: 28

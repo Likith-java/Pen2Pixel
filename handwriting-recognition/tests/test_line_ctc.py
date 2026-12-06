@@ -21,6 +21,7 @@ TRANSCRIPTS = ["HELLO", "WORLD"]
 def _config(tmp_path, epochs: int = 1):
     return load_config(
         overrides={
+            "dataset": {"line_source": "official"},
             "paths": {"iam_dir": str(tmp_path), "model_dir": str(tmp_path / "models")},
             "model": {"cnn_channels": [8, 16], "lstm_hidden_size": 16, "dropout": 0.0},
             "training": {

@@ -9,11 +9,11 @@ These statistics were computed from the downloaded parquet rows. No data was fab
 
 | Split | Declared | Actual | Match | Decode failures | Empty transcriptions | Duplicate image hashes | Duplicate transcriptions | Width-overflow samples |
 |---|---:|---:|---|---:|---:|---:|---:|---:|
-| train | 6482 | 6482 | True | 0 | 0 | 0 | 436 | 2130 |
-| val | 976 | 976 | True | 0 | 0 | 0 | 0 | 378 |
-| test | 2915 | 2915 | True | 0 | 0 | 0 | 2 | 777 |
+| train | 6482 | 6482 | True | 0 | 0 | 0 | 436 | 0 |
+| val | 976 | 976 | True | 0 | 0 | 0 | 0 | 0 |
+| test | 2915 | 2915 | True | 0 | 0 | 0 | 2 | 0 |
 
-Configured width cap after height normalization: 1024 px. Observed maximum scaled widths: train=2514, val=2063, test=2184. A non-zero overflow count means those lines would be rejected by the current preprocessing policy. A cap of at least 2514 px is required to keep all observed samples.
+Configured width cap after height normalization: 2560 px. Observed maximum scaled widths: train=1885, val=1547, test=1638. A non-zero overflow count means those lines would be rejected by the current preprocessing policy. A cap of at least 1885 px is required to keep all observed samples.
 
 ## Image geometry and text
 

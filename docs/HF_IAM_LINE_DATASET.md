@@ -38,8 +38,8 @@ Command: `.venv\Scripts\python.exe scripts/verify_hf_iam.py`
 - Decode failures: 0 in every split; empty transcriptions: 0 in every split.
 - Exact image-hash overlap between splits: train/val 0, train/test 0, val/test 0.
 - Duplicate transcriptions within train: 436; within test: 2 (repeated text is not itself a split leak).
-- All images have height 128 px; observed maximum scaled width at target height 64 is 2,514 px.
-- With the current `preprocessing.max_output_width_px = 1024`, 2,130 train / 378 val / 777 test lines would be rejected. A cap of at least 2,514 px is needed to retain all observed samples.
+- All images have height 128 px; at the configured target height 48, observed maximum scaled widths are 1,885 train / 1,547 val / 1,638 test px.
+- `preprocessing.max_output_width_px` was raised from 1024 to 2560 and `target_height_px` lowered from 64 to 48 for CPU feasibility; the latest verification reports zero width-overflow samples.
 - Writer distribution and writer-level split integrity are **not verifiable** from this mirror.
 
 Artifacts: `reports/iam_hf_data_quality_report.md`, `reports/manifests/iam_hf_{train,val,test}.jsonl`, `reports/figures/iam_hf_*.png`.

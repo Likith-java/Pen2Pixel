@@ -130,6 +130,8 @@ def _payload(
         "best_cer": best_cer,
         "history": history,
         "metadata": {
+            "dataset_source": str(config["dataset"].get("line_source", "official")),
+            "writer_ids_available": str(config["dataset"].get("line_source", "official")) == "official",
             "device": str(device),
             "parameter_count": parameter_count,
             "python": platform.python_version(),
@@ -152,11 +154,28 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
     device = select_device(config)
     vocabulary = CTCVocabulary.from_config(config)
 
-    train_samples, train_issues = load_iam_samples(
-        config, "train", max_samples=line_cfg.get("max_train_samples")
-    )
-    val_samples, val_issues = load_iam_samples(config, "val")
-    if not train_samples or not val_samples:
+    source = str(config["dataset"].get("line_source", "official"))
+    if source == "hf":
+        from dataset.hf_iam_dataset import HFLineDataset
+
+        train_dataset = HFLineDataset(
+            config, "train", max_samples=line_cfg.get("max_train_samples", config["dataset"].get("hf_train_subset"))
+        )
+        val_dataset = HFLineDataset(config, "val", max_samples=config["dataset"].get("hf_val_subset"))
+        train_count, val_count = len(train_dataset), len(val_dataset)
+        train_issues: list[str] = []
+        val_issues: list[str] = []
+    elif source == "official":
+        train_samples, train_issues = load_iam_samples(
+            config, "train", max_samples=line_cfg.get("max_train_samples")
+        )
+        val_samples, val_issues = load_iam_samples(config, "val")
+        train_dataset = IamLineDataset(train_samples)
+        val_dataset = IamLineDataset(val_samples)
+        train_count, val_count = len(train_samples), len(val_samples)
+    else:
+        raise ValueError(f"unsupported dataset.line_source: {source!r}")
+    if not train_count or not val_count:
         raise ValueError(
             "IAM train/val splits are empty or unavailable; "
             f"train issues: {train_issues[:5]}, val issues: {val_issues[:5]}"
@@ -164,7 +183,7 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
 
     loader_cfg = {"batch_size": int(line_cfg["batch_size"]), "shuffle": False, "num_workers": 0}
     train_loader = DataLoader(
-        IamLineDataset(train_samples),
+        train_dataset,
         batch_size=loader_cfg["batch_size"],
         shuffle=True,
         generator=torch.Generator().manual_seed(seed),
@@ -172,7 +191,7 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
         collate_fn=_collate_fn(config, vocabulary),
     )
     val_loader = DataLoader(
-        IamLineDataset(val_samples),
+        val_dataset,
         collate_fn=_collate_fn(config, vocabulary),
         **loader_cfg,
     )
@@ -213,7 +232,9 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
         f"- Learning rate: {line_cfg['learning_rate']}",
         f"- Epochs configured: {line_cfg['epochs']}",
         f"- Model parameters: {parameter_count}",
-        f"- Train samples: {len(train_samples)}; validation samples: {len(val_samples)}",
+        f"- Dataset source: {source}",
+        f"- Train samples: {train_count}; validation samples: {val_count}",
+        f"- Writer IDs available: {source == 'official'}",
         f"- Vocabulary size: {len(vocabulary.chars)}; blank index: {vocabulary.blank_index}",
         f"- Early-stopping patience: {patience}",
         f"- Resumed from: {resume_path or 'none'}",
@@ -310,6 +331,7 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
             "- Infeasible alignments raise an explicit error during batching instead of being ignored.",
             "- Memory is Python `tracemalloc` peak only, not total process RSS.",
             "- No IAM test split was used for training or model selection.",
+            "- Writer-independent split integrity is NOT verifiable for the Hugging Face mirror (no writer IDs)." if source == "hf" else "- Official writer IDs were available for split checks.",
             "",
         ]
     )
