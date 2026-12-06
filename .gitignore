@@ -33,6 +33,7 @@ Thumbs.db
 # Datasets (large, downloaded separately)
 handwriting-recognition/dataset/mnist/
 handwriting-recognition/dataset/iam/
+handwriting-recognition/dataset/iam_hf/
 handwriting-recognition/dataset/emnist/raw/
 handwriting-recognition/dataset/emnist/*.npz
 

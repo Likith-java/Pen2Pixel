@@ -171,6 +171,8 @@ model:
 dataset:
   manifest_dir: reports/manifests
   report_path: reports/data_quality_report.md
+  iam_hf_root: handwriting-recognition/dataset/iam_hf
+  iam_hf_report: reports/iam_hf_data_quality_report.md
   mnist:
     expected_rows: 28
     expected_cols: 28

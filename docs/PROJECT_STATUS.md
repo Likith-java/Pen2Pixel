@@ -150,3 +150,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-06 | EDA and image-preprocessing milestone implemented; 27 tests passing; 5 real MNIST figures generated; IAM EDA blocked; pending approval. |
 | 2026-12-06 | MNIST digit CNN trained and evaluated (accuracy 0.9884); 31 tests passing; pending approval. |
 | 2026-12-06 | CNN-BiLSTM-CTC line pipeline implemented and synthetically validated; 35 tests passing; real IAM training blocked. |
+| 2026-12-06 | Teklia IAM-line (Hugging Face) dataset downloaded and verified: declared splits match, zero image-hash overlap; writer-level integrity not verifiable; width cap issue documented. |

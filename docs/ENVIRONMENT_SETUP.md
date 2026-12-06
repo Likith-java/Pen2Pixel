@@ -57,6 +57,7 @@ Versions were checked against PyPI metadata for Python 3.13 / Windows before pin
 | pandas | 3.0.3 | Offline data analysis only, not needed for the running app or smoke tests. |
 | matplotlib | 3.11.2 | Report/experiment plotting only. |
 | scikit-learn | 1.8.0 | Deferred; baseline metrics are implemented directly without it (decision D-17). |
+| pyarrow | 26.0.1 | Reading the downloaded Hugging Face IAM-line parquet files for verification. |
 
 ### 2.4 Explicitly excluded
 
