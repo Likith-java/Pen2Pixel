@@ -16,6 +16,7 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M2 | Development environment and project foundation | **COMPLETED** (awaiting owner approval to proceed) | Fresh setup works; dependencies install without conflicts; PyTorch CPU works; smoke tests pass; no premature dataset/model code | Docs: `docs/ENVIRONMENT_SETUP.md`. Final `pytest -q`: 7 passed. Python 3.13.2 used (3.11 absent); legacy venv left untouched. |
 | M3 | Dataset engineering and data quality validation | **COMPLETED / APPROVED** (IAM acquisition BLOCKED pending owner) | Loaders work; integrity checks pass or report exceptions; IAM split integrity logic verified with synthetic fixtures; manifests reproducible; no leakage introduced; no fabricated statistics | MNIST real data validated (60k/10k); IAM manifests generated as blocked/empty; report at `reports/data_quality_report.md`. |
 | M4 | Preprocessing pipeline and CRNN-CTC model architecture | **COMPLETED** (pending owner approval) | Shared deterministic preprocessing; variable-width padded batches; CNN+BiLSTM+CTC device-aware model; greedy CTC decode; no training | 22 tests passing; manifests regenerated with updated config hash. No dataset download or model training. |
+| M4B | EDA and image preprocessing (user-labelled "Milestone 4"; distinct from M4 above) | **COMPLETED** (pending owner approval) | Figures from real samples; transformations justified; test data never augmented; no transcription mismatch; preprocessing tests pass | 27 tests passing; 5 MNIST figures generated; IAM EDA BLOCKED (data absent). |
 | M5+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
@@ -91,6 +92,21 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M4B Verification Summary
+
+- **Objective completed:** EDA from validated data, generated figures, independent MNIST/IAM preprocessing adapters, controlled training-only augmentation, and automated tests.
+- **Files created:** `scripts/run_eda.py`, `handwriting-recognition/preprocessing/{mnist.py,iam.py}`, `handwriting-recognition/tests/test_preprocessing_pipelines.py`, `reports/data_analysis_report.md`, `reports/figures/*.png`.
+- **Files modified:** `configs/default.yaml` (augmentation + foreground policy + figure/report paths), `handwriting-recognition/config/loader.py` (new config validation), `handwriting-recognition/requirements-dev.txt` (matplotlib), `handwriting-recognition/preprocessing/augment.py` (implemented), `docs/ENVIRONMENT_SETUP.md`, `docs/PROJECT_STATUS.md`.
+- **Real EDA results:** MNIST 60,000 train / 10,000 test, all 28x28 grayscale, pixel range 0..255, mean 33.318, integrity PASS, exact class histogram recorded. Five figures generated from real samples (class distribution, pixel intensity, dimensions, seeded sample grid, lowest-contrast samples).
+- **IAM status:** BLOCKED — annotation/split files absent; no IAM figures or statistics fabricated.
+- **Commands/results:** `pip install -r requirements-dev.txt` → matplotlib installed, `pip check` clean; `pytest -q` → **27 passed**; `python scripts/run_eda.py` → report + 5 figures.
+- **Engineering decisions:** MNIST normalization preserves labels; IAM grayscale + foreground polarity normalization + aspect-ratio-preserving resize + padding; augmentation is seeded, mild, config-driven and called only from training; preprocessing output is independent of augmentation config.
+- **Known limitations:** IAM EDA impossible until licensed data supplied; augmentation has no training-loop integration yet; no accuracy or performance claims.
+- **Remaining issues:** IAM acquisition BLOCKED; training/evaluation/inference/API/frontend not yet implemented.
+- **Next action:** Await owner approval.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -101,3 +117,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-11-25 | Milestone 3 dataset pipeline implemented; 15 tests passing; deterministic manifests and data quality report generated; IAM acquisition blocked pending owner. |
 | 2026-11-25 | Owner approved Milestone 3; IAM acquisition remains BLOCKED; awaiting next milestone prompt. |
 | 2026-11-25 | Milestone 4 preprocessing and CRNN-CTC architecture implemented; 22 tests passing; pending approval. |
+| 2026-12-06 | EDA and image-preprocessing milestone implemented; 27 tests passing; 5 real MNIST figures generated; IAM EDA blocked; pending approval. |

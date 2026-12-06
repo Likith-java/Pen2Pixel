@@ -28,6 +28,7 @@ REQUIRED_SECTIONS = (
     "upload",
     "image",
     "preprocessing",
+    "augmentation",
     "training",
     "model",
     "dataset",
@@ -145,6 +146,9 @@ def validate_config(config: Mapping[str, Any]) -> None:
         if not isinstance(low, int) or not isinstance(high, int) or low <= 0 or high < low:
             raise ConfigError(f"image.{lower}/image.{upper} must be positive with {lower} <= {upper}")
 
+    foreground_policy = config["preprocessing"].get("foreground_policy")
+    if foreground_policy not in {"auto", "ink_high", "ink_low"}:
+        raise ConfigError("preprocessing.foreground_policy must be auto, ink_high or ink_low")
     target_height = config["preprocessing"].get("target_height_px")
     if not isinstance(target_height, int) or target_height <= 0:
         raise ConfigError("preprocessing.target_height_px must be a positive integer")
@@ -156,6 +160,42 @@ def validate_config(config: Mapping[str, Any]) -> None:
         or norm_range[0] >= norm_range[1]
     ):
         raise ConfigError("preprocessing.normalization_range must be [min, max] with min < max")
+
+    aug = config["augmentation"]
+    if not isinstance(aug.get("enabled"), bool):
+        raise ConfigError("augmentation.enabled must be a boolean")
+    aug_seed = aug.get("seed")
+    if not isinstance(aug_seed, int) or isinstance(aug_seed, bool) or aug_seed < 0:
+        raise ConfigError("augmentation.seed must be a non-negative integer")
+    probabilities = aug.get("probabilities")
+    if not isinstance(probabilities, dict) or not all(
+        isinstance(key, str) and isinstance(value, (int, float)) and 0 <= value <= 1
+        for key, value in probabilities.items()
+    ):
+        raise ConfigError("augmentation.probabilities must map names to numbers in [0, 1]")
+    scale_range = aug.get("scale_range")
+    if (
+        not isinstance(scale_range, list)
+        or len(scale_range) != 2
+        or scale_range[0] <= 0
+        or scale_range[0] > scale_range[1]
+    ):
+        raise ConfigError("augmentation.scale_range must be [min, max] with 0 < min <= max")
+    contrast_range = aug.get("contrast_range")
+    if (
+        not isinstance(contrast_range, list)
+        or len(contrast_range) != 2
+        or contrast_range[0] <= 0
+        or contrast_range[0] > contrast_range[1]
+    ):
+        raise ConfigError("augmentation.contrast_range must be [min, max] with 0 < min <= max")
+    for key in ("rotation_degrees", "translate_fraction", "noise_std"):
+        value = aug.get(key)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+            raise ConfigError(f"augmentation.{key} must be a non-negative number")
+    brightness_delta = aug.get("brightness_delta")
+    if not isinstance(brightness_delta, (int, float)) or isinstance(brightness_delta, bool) or brightness_delta < 0:
+        raise ConfigError("augmentation.brightness_delta must be a non-negative number")
 
     training = config["training"]
     if not isinstance(training.get("batch_size"), int) or isinstance(training.get("batch_size"), bool) or training["batch_size"] <= 0:

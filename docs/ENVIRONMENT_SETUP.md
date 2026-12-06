@@ -47,6 +47,7 @@ Versions were checked against PyPI metadata for Python 3.13 / Windows before pin
 |---|---|---|
 | pytest | 9.1.1 | Confirmed testing framework; configured in `pyproject.toml`. |
 | httpx | 0.28.1 | Required by FastAPI's `TestClient` for later API tests. |
+| matplotlib | 3.11.2 | Headless (`Agg`) figure generation for EDA scripts. |
 
 ### 2.3 Optional — `handwriting-recognition/requirements-optional.txt`
 

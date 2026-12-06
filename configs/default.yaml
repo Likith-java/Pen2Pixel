@@ -21,6 +21,8 @@ paths:
   upload_dir: handwriting-recognition/uploads
   output_dir: handwriting-recognition/outputs
   log_dir: handwriting-recognition/outputs/logs
+  figures_dir: reports/figures
+  analysis_report: reports/data_analysis_report.md
 
 logging:
   level: INFO
@@ -53,6 +55,7 @@ image:
 
 preprocessing:
   grayscale: true
+  foreground_policy: auto
   denoise:
     method: median
     kernel_size: 3
@@ -67,6 +70,23 @@ preprocessing:
   max_output_width_px: 1024
   on_overflow: error
   normalization_range: [0.0, 1.0]
+
+augmentation:
+  enabled: false
+  seed: 1234
+  rotation_degrees: 3.0
+  translate_fraction: 0.02
+  scale_range: [0.97, 1.03]
+  brightness_delta: 8
+  contrast_range: [0.9, 1.1]
+  noise_std: 2.0
+  probabilities:
+    rotation: 0.3
+    translation: 0.3
+    scale: 0.2
+    brightness: 0.2
+    contrast: 0.2
+    noise: 0.2
 
 training:
   batch_size: 8
