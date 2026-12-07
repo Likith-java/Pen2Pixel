@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -155,8 +156,6 @@ def test_config_endpoint() -> None:
 
 
 def test_frontend_bundle_is_served_when_built() -> None:
-    import pytest
-
     config = load_config()
     if not get_path(config, 'paths.frontend_dist').is_dir():
         pytest.skip('frontend bundle has not been built')
@@ -166,12 +165,11 @@ def test_frontend_bundle_is_served_when_built() -> None:
     assert 'Pen2Pixel' in response.text
 
 
+@pytest.mark.integration
 def test_integration_with_real_checkpoint_when_available() -> None:
     config = load_config()
     checkpoint = get_path(config, "paths.model_dir") / str(config["inference"]["checkpoint_name"])
     if not checkpoint.is_file():
-        import pytest
-
         pytest.skip("no real checkpoint available")
     from backend.inference import InferenceService
 

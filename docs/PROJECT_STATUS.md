@@ -24,7 +24,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M9 | FastAPI backend development | **COMPLETED** (pending owner approval) | API layers separated; three endpoints work; validation and error envelopes correct; real uvicorn startup verified; inference integrated; API tests pass; no training imports at startup | 50 tests passing; server smoke test returned health ok, model-info and OpenAPI paths. |
 | M10 | Pen2Pixel React frontend | **COMPLETED** (pending owner approval) | Frontend works with real backend; output editable; no fake predictions; errors handled; desktop/mobile usable; UI tests pass | 10 Vitest tests + 52 pytest tests passing; production build served by FastAPI. |
 | M11 | End-to-end integration and QA | **COMPLETED** (system NOT production-ready) | E2E workflow verified with real IAM image; critical tests pass; failure cases correct; no critical security issue in reviewed scope; QA report reflects execution | 59 Python + 10 UI + 1 real E2E tests passing. Blockers: untrained model, no writer IDs, license ambiguity. |
-| M12+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M12 | Deployment, MLOps and professional documentation | **COMPLETED** (pending owner approval) | Install reproducible; API starts; artifacts verifiable; CI configured; docs match implementation; no fabricated metrics/screenshots; licensing documented | Clean-env verification passed; 54 CI-marked Python tests + 10 UI tests; artifact verification PASS for all 3 checkpoints. |
+| M13+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -209,6 +210,19 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M12 Verification Summary
+
+- **Objective completed:** Added model artifact registry and verifier, deployment/reproducibility documentation, CI workflow, environment example, and a professional root README with real results only.
+- **Files created:** `model_registry.json`, `scripts/verify_model_artifact.py`, `docs/MODEL_ARTIFACTS.md`, `docs/DEPLOYMENT.md`, `docs/REPRODUCIBILITY.md`, `.env.example`, `.github/workflows/ci.yml`.
+- **Files modified:** root `README.md` (full rewrite), `pyproject.toml` (markers + correctness-focused Ruff rules), `requirements-dev.txt` (ruff), `dataset/iam.py`, `training/mnist_digit.py`, `tests/test_mnist.py`, `tests/test_preprocessing_pipelines.py`, `tests/test_api.py`, `frontend/package.json`, `frontend/package-lock.json`, `docs/PROJECT_STATUS.md`.
+- **Artifact verification:** SHA-256, size, architecture, vocabulary and parameter-count checks PASS for `ctc_improved`, `ctc_baseline` and `digit_cnn`.
+- **Clean environment:** fresh venv + pinned requirements → Python 3.13.2, `pip check` clean, Ruff clean, imports OK, 54 dataset/checkpoint-independent tests passed.
+- **Frontend:** `npm ci`, `npm test` (10 passed, 1 gated), `npm run build`, and real E2E with live API all passed. jsdom 31 requires Node ≥24.15 and warns on Node 24.11; non-fatal and CI uses Node 24.x.
+- **Documentation honesty:** README states the CTC model is untrained, writer independence is unverifiable, HF licensing is unresolved, and no browser screenshots exist — only real generated figures.
+- **Next action:** Await owner approval; production blockers unchanged.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -228,3 +242,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-07 | Milestone 9 FastAPI backend implemented; 50 tests passing; real uvicorn startup verified; pending approval. |
 | 2026-12-07 | Milestone 10 React frontend implemented and served by FastAPI; 10 UI + 52 API/ML tests passing; pending approval. |
 | 2026-12-07 | Milestone 11 QA completed: 59 Python + 10 UI + 1 real E2E tests passing; report generated; system not production-ready. |
+| 2026-12-07 | Milestone 12 deployment/MLOps documentation and CI added; clean-environment verification passed; artifact verifier PASS. |

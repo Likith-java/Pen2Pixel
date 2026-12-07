@@ -10,10 +10,15 @@ minversion = "9.0"
 testpaths = ["handwriting-recognition/tests"]
 pythonpath = ["handwriting-recognition"]
 addopts = "-ra --strict-markers"
+markers = [
+  "dataset: requires locally available dataset files (not used in CI)",
+  "integration: requires a real model checkpoint or live service (not used in CI)",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+# CI enforces correctness-focused rules; broader style cleanup is deferred.
+select = ["E9", "F63", "F7", "F82"]

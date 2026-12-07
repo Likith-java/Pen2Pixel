@@ -24,6 +24,7 @@ def _iam_png(width: int = 120, height: int = 40) -> bytes:
     return buffer.getvalue()
 
 
+@pytest.mark.dataset
 def test_mnist_pipeline_preserves_labels_and_normalizes() -> None:
     cfg = load_config()
     split = load_mnist_split(cfg, "train")

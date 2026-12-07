@@ -1,236 +1,156 @@
-# Pen2Pixel — Handwriting Prediction Using Machine Learning
+# Pen2Pixel
 
-A web application that recognizes handwritten characters, words, and handwritten documents from images using deep learning. Built with a **CNN-BiLSTM-CTC architecture**, featuring a **React frontend** and a **Node.js + Express backend**.
+**Handwritten text-line recognition — research prototype**
 
----
+Pen2Pixel turns an image of a single handwritten English line into editable digital text. It combines a React web UI, a FastAPI inference service and a PyTorch CNN-BiLSTM-CTC model with CTC decoding.
 
-## Overview
-
-**Pen2Pixel** converts handwritten text in images into editable digital text. Users can upload an image of handwritten notes, and the application processes it through an image preprocessing pipeline (grayscale conversion, thresholding, denoising, normalization, and segmentation) before passing it to a deep learning model for text recognition.
-
-The project uses:
-
-* **CNN** for feature extraction
-* **BiLSTM** for sequence modeling
-* **CTC Loss** for handwritten text transcription
-* **React** for the frontend
-* **Node.js + Express** for the backend API
-* **Python (TensorFlow/PyTorch)** for machine learning and inference
+> **Status:** the engineering stack is integrated and tested. The current CTC checkpoint is **effectively untrained** and must not be presented as a working recognizer. See [Limitations](#15-limitations) and `reports/FINAL_QA_REPORT.md`.
 
 ---
 
-# Project Structure
+## 1. Project overview
+
+The user uploads a text-line image, reviews a preview, starts recognition, then edits, copies or downloads the result. The system is modular: dataset tools, preprocessing, model, training, evaluation, inference, API and UI are separate packages.
+
+## 2. Problem statement
+
+Handwritten notes are not directly editable or searchable. Pen2Pixel automates transcription of one cropped line at a time, with full-page recognition deferred to a future milestone. A supporting MNIST digit classifier validates the CNN training pipeline.
+
+## 3. Features
+
+- Upload PNG/JPEG by button or drag-and-drop; preview and file metadata.
+- Client and server validation (type, size, dimensions, blank-image detection).
+- FastAPI endpoints: `/health`, `/model-info`, `/config`, `/predict`, OpenAPI docs.
+- Cached inference engine; greedy CTC decoding; no fabricated confidence score.
+- Editable output with copy and TXT download.
+- Reproducible manifests, QA reports and experiment records.
+
+## 4. Architecture
 
 ```text
-pen2pixel/
-├── api/                      # Python inference API
-│   └── routes.py
-├── backend/                  # Python backend (FastAPI)
-│   ├── app.py
-│   └── inference.py
-├── dataset/                  # Raw and processed datasets
-│   ├── download_emnist.py
-│   ├── mnist/
-│   └── iam/
-├── models/                   # Deep Learning models
-│   ├── cnn_model.py
-│   ├── crnn_ctc_model.py
-│   └── saved/
-├── preprocessing/            # Image preprocessing
-│   ├── preprocess.py
-│   └── augment.py
-├── utils/                    # Shared utilities
-│   └── metrics.py
-├── frontend/                 # Web UI (HTML/CSS/JS)
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── notebooks/                # Experimentation
-├── uploads/                  # Uploaded images
-├── requirements.txt
-└── README.md
+React (frontend/dist) ──POST /predict──> FastAPI routes
+                                          │
+                                          ▼
+                                   InferenceService
+                                          │
+                                          ▼
+                           Inference engine (validation → preprocess
+                           → CRNN-CTC → greedy decode → JSON)
 ```
 
----
+Offline: `dataset/` → `preprocessing/` → `training/` → checkpoints → `evaluation/`. Inference never imports training code. Details: `docs/ARCHITECTURE.md`, `docs/INFERENCE.md`.
 
-# Tech Stack
+## 5. Technology stack
 
-### Frontend
+Python 3.13.2, PyTorch 2.15.0 (CPU), OpenCV headless, Pillow, NumPy, FastAPI, Uvicorn, PyYAML; React 19 + Vite 8 + Vitest; pytest. Pins in `handwriting-recognition/requirements*.txt` and `frontend/package-lock.json`.
 
-* React
-* JavaScript
-* Axios
-* CSS / Tailwind CSS (optional)
+## 6. Datasets and licences
 
-### Backend
+| Dataset | Role | State | Licence note |
+|---|---|---|---|
+| MNIST | Supporting digit CNN; IDX pipeline validation | Present locally, 60k/10k, gitignored | Kaggle MNIST source referenced in `docs/REPOSITORY_AUDIT.md` |
+| IAM v3.0 | Intended primary line dataset | Official data absent; acquisition checklist in `docs/IAM_ACQUISITION.md` | Non-commercial research; registration/terms required |
+| Teklia/IAM-line (HF) | Available line-level mirror used for experiments | Downloaded to `dataset/iam_hf/`, gitignored | Card says MIT but original IAM is research-only — unresolved; see `docs/HF_IAM_LINE_DATASET.md` |
 
-* Node.js
-* Express.js
-* Multer (image uploads)
+No dataset images are committed. Attribution and checksums are recorded in `docs/HF_IAM_LINE_DATASET.md` and `model_registry.json`.
 
-### Machine Learning
+## 7. ML methodology
 
-* Python
-* TensorFlow / PyTorch
-* OpenCV
-* NumPy
-* Pandas
+- Preprocessing: grayscale, denoise, binarization, optional deskew, height normalization, aspect-ratio-preserving resize, width cap, padding with true lengths.
+- Model: CNN feature extractor → bidirectional LSTM → projection to vocabulary + CTC blank; `torch.nn.CTCLoss`.
+- Vocabulary: uppercase A–Z, digits, space, `. , ' -`, unknown `?`; blank index 42. See `docs/CTC_VOCABULARY.md`.
+- Decoding: greedy best-path CTC. Beam search deferred.
+- Seeds: 42; config-driven paths, hyperparameters and limits.
 
----
+## 8. Model evaluation results
 
-# Quick Start
+| Model | Metric | Actual result |
+|---|---|---|
+| Digit CNN | MNIST test accuracy / macro F1 | **0.9884 / 0.9884** (10,000 samples) |
+| CTC improved (HF test) | CER / WER / exact match | **0.9890 / 0.9999 / 0.0000** (2,915 samples) |
 
-## Clone Repository
+These are real measured results from `reports/digit_evaluation.md` and `reports/ctc_final_evaluation.md`. The CTC result shows the model is untrained; no performance claim is made. Writer-independent evaluation is **not** verified for the HF mirror.
 
-```bash
-git clone [https://github.com/Likith-java/Pen2Pixel.git]]
-cd pen2pixel
+## 9. Installation
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r handwriting-recognition/requirements.txt -r handwriting-recognition/requirements-dev.txt
+cd handwriting-recognition\frontend
+npm ci
 ```
 
----
+Full details: `docs/REPRODUCIBILITY.md`.
 
-## Install Frontend
+## 10. Training
 
-```bash
-cd frontend
-npm install
-npm run dev
+```powershell
+cd handwriting-recognition
+..\.venv\Scripts\python.exe -m training.mnist_digit
+..\.venv\Scripts\python.exe scripts/run_ctc_experiments.py
 ```
 
----
+The CTC experiments require the downloaded HF dataset. Official IAM training requires licensed data and the `dataset/iam/` layout.
 
-## Install Backend
+## 11. Inference
 
-```bash
-cd backend
-npm install
-npm start
+```python
+from inference import recognize_line
+result = recognize_line(image_bytes)
+print(result.text, result.to_dict())
 ```
 
----
+Model artifacts are local and gitignored. See `docs/MODEL_ARTIFACTS.md` and verify with `python scripts/verify_model_artifact.py ctc_improved`.
 
-## Install Python Dependencies
+## 12. Backend
 
-```bash
-pip install -r requirements.txt
+```powershell
+cd handwriting-recognition
+..\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
----
+OpenAPI docs at `/docs`. See `docs/API.md`.
 
-# Download Datasets
+## 13. Frontend
 
-### MNIST
-
-Download from [Kaggle MNIST Dataset](https://www.kaggle.com/datasets/hojjatk/mnist-dataset) and place the IDX files inside:
-
-```text
-dataset/mnist/
+```powershell
+cd handwriting-recognition\frontend
+npm run dev      # development, proxies API to port 8000
+npm run build    # production bundle served by FastAPI
+npm test         # unit tests
 ```
 
-Expected files: `train-images-idx3-ubyte`, `train-labels-idx1-ubyte`, `t10k-images-idx3-ubyte`, `t10k-labels-idx1-ubyte`
+See `docs/FRONTEND.md`.
+
+## 14. Visuals and screenshots
+
+Real, generated figures (no fabricated UI screenshots are available):
+
+![MNIST samples](reports/figures/mnist_sample_grid.png)
+
+![MNIST class distribution](reports/figures/mnist_class_distribution.png)
+
+![IAM-line samples](reports/figures/iam_hf_sample_grid.png)
+
+![CTC error examples](reports/figures/ctc_error_examples.png)
+
+## 15. Limitations
+
+- Current CTC checkpoint is effectively untrained; output is not useful recognition text.
+- Writer-independent split verification requires official IAM writer IDs, absent from the HF mirror.
+- HF dataset licence conflict is unresolved; treat as research-only.
+- CPU-first; no verified GPU acceleration.
+- No authentication; research prototype only.
+- Full-page recognition, multi-language, PDF support and beam search are future work.
+
+## 16. Future improvements
+
+Train on official writer-independent IAM with more epochs and controlled hyperparameter search; add beam search and language-model rescoring; acquire browser screenshots; add authentication and deployment hardening after product approval.
+
+## 17. Acknowledgements
+
+IAM Handwriting Database (IAPR TC11 / University of Bern), MNIST, Teklia/IAM-line maintainers, PyTorch, FastAPI, React teams. Project code is MIT licensed; dataset terms remain those of their respective owners.
 
 ---
 
-### EMNIST
-
-Automatically downloaded using the provided script:
-
-```bash
-python dataset/download_emnist.py
-```
-
-Downloads via `torchvision.datasets.EMNIST` and saves numpy arrays to `dataset/emnist/`
-
----
-
-### IAM Handwriting Database (optional)
-
-Register for free and download. Store it inside:
-
-```text
-dataset/iam/
-```
-
----
-
-# Train Models
-
-### CNN
-
-```bash
-python models/cnn_model.py
-```
-
----
-
-### CNN-BiLSTM-CTC
-
-```bash
-python models/crnn_ctc_model.py
-```
-
----
-
-# Datasets
-
-| Dataset                  | Purpose                 | Description                    |
-| ------------------------ | ----------------------- | ------------------------------ |
-| MNIST                    | Digit Recognition       | 70,000 handwritten digits      |
-| EMNIST                   | Character Recognition   | Handwritten letters and digits |
-| IAM Handwriting Database | Word & Line Recognition | Real handwritten English text  |
-| CVL (Optional)           | Generalization Testing  | Multiple handwriting styles    |
-
----
-
-# Model Architecture
-
-## CNN
-
-* Image Input
-* Convolution Layers
-* ReLU
-* Max Pooling
-* Fully Connected Layers
-* Softmax Output
-
----
-
-## CNN-BiLSTM-CTC
-
-* Image Input
-* CNN Feature Extractor
-* Feature Map Sequence
-* Bidirectional LSTM
-* Dense Layer
-* CTC Loss
-* Predicted Text
-
----
-
-# Features
-
-* Upload handwritten images
-* Image preprocessing
-* Automatic handwritten text recognition
-* Real-time prediction
-* Editable text output
-* Copy recognized text
-* Download extracted text
-* Responsive React interface
-
----
-
-# Future Enhancements
-
-* Multi-language handwriting recognition
-* PDF support
-* Paragraph-level recognition
-* Mobile application
-* Cloud deployment
-* Fine-tuning using custom datasets
-
----
-
-# License
-
-MIT License
+**Verification:** 59 Python tests, 10 UI unit tests and 1 real end-to-end test passing at last QA; see `reports/FINAL_QA_REPORT.md`. CI configuration in `.github/workflows/ci.yml`. Deployment guide in `docs/DEPLOYMENT.md`.

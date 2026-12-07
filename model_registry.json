@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "note": "Checkpoint files are intentionally NOT committed (models/saved/ is gitignored). These entries describe locally trained artifacts; regenerate them using the commands in docs/REPRODUCIBILITY.md and verify with scripts/verify_model_artifact.py.",
+  "artifacts": {
+    "digit_cnn": {
+      "file": "handwriting-recognition/models/saved/digit_cnn.pt",
+      "size_bytes": 1695465,
+      "sha256": "e587da7ead1bf7f3aafee25fa39325ae5cf96e0a103cc6e8978f3a7699aded73",
+      "architecture": "digit_cnn",
+      "version": "mnist-baseline-v1",
+      "num_classes": 10,
+      "class_mapping": "digits 0-9",
+      "training_metadata": {
+        "epochs": 3,
+        "batch_size": 64,
+        "learning_rate": 0.001,
+        "split": "55,000 train / 5,000 validation from official MNIST train",
+        "device": "cpu"
+      },
+      "evaluation_metadata": {
+        "test_samples": 10000,
+        "accuracy": 0.9884,
+        "macro_f1": 0.9884,
+        "source": "reports/digit_evaluation.md"
+      },
+      "status": "supporting_experiment"
+    },
+    "ctc_improved": {
+      "file": "handwriting-recognition/models/saved/ctc_improved.pt",
+      "size_bytes": 2784271,
+      "sha256": "ac58f9ce999b897ae67897dd4338bd41c47f997401f0de10cdf5b60e4d7b39bc",
+      "architecture": "crnn_ctc",
+      "version": "line-ctc-improved-v1",
+      "vocab_size": 42,
+      "blank_index": 42,
+      "unknown_token": "?",
+      "parameter_count": 228619,
+      "training_metadata": {
+        "epochs": 1,
+        "batch_size": 8,
+        "learning_rate": 0.0005,
+        "train_samples": 1000,
+        "val_samples": 200,
+        "dataset_source": "hf_iam_line",
+        "writer_ids_available": false,
+        "device": "cpu",
+        "seed": 42,
+        "best_val_cer": 0.9896786300727187
+      },
+      "evaluation_metadata": {
+        "test_samples": 2915,
+        "cer": 0.9890,
+        "wer": 0.9999,
+        "exact_match_rate": 0.0,
+        "writer_independent": false,
+        "source": "reports/ctc_final_evaluation.md"
+      },
+      "status": "experimental_not_production"
+    },
+    "ctc_baseline": {
+      "file": "handwriting-recognition/models/saved/ctc_baseline.pt",
+      "size_bytes": 767311,
+      "sha256": "8afd0ffdddafa3529a63f12a11ddbeb01088b676ce26ad9488c4ee1833d84e63",
+      "architecture": "crnn_ctc",
+      "version": "line-ctc-baseline-v1",
+      "vocab_size": 42,
+      "blank_index": 42,
+      "parameter_count": 60571,
+      "training_metadata": {
+        "epochs": 1,
+        "batch_size": 8,
+        "learning_rate": 0.001,
+        "train_samples": 1000,
+        "val_samples": 200,
+        "dataset_source": "hf_iam_line",
+        "device": "cpu",
+        "seed": 42,
+        "best_val_cer": 1.0
+      },
+      "evaluation_metadata": {
+        "source": "reports/ctc_experiments.md"
+      },
+      "status": "superseded_by_ctc_improved"
+    }
+  }
+}

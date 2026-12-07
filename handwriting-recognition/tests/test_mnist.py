@@ -5,6 +5,8 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
+import pytest
+
 from config import get_path, load_config
 from dataset.idx import mnist_manifest_records, validate_idx_split
 from dataset.manifest import render_manifest
@@ -26,6 +28,7 @@ def _validate(mnist_dir: Path, files: tuple[str, str], name: str):
     )
 
 
+@pytest.mark.dataset
 def test_real_mnist_train_integrity() -> None:
     mnist_dir = get_path(load_config(), "paths.mnist_dir")
     report = _validate(mnist_dir, TRAIN_FILES, "train")
@@ -38,6 +41,7 @@ def test_real_mnist_train_integrity() -> None:
     assert sum(report.label_histogram) == 60000
 
 
+@pytest.mark.dataset
 def test_real_mnist_test_integrity_and_split_separation() -> None:
     mnist_dir = get_path(load_config(), "paths.mnist_dir")
     train = _validate(mnist_dir, TRAIN_FILES, "train")
@@ -49,6 +53,7 @@ def test_real_mnist_test_integrity_and_split_separation() -> None:
     assert train.label_sha256 != test.label_sha256
 
 
+@pytest.mark.dataset
 def test_manifest_records_are_deterministic() -> None:
     mnist_dir = get_path(load_config(), "paths.mnist_dir")
     report = _validate(mnist_dir, TEST_FILES, "test")
