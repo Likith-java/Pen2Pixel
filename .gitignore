@@ -20,6 +20,11 @@ venv/
 env/
 .env
 
+# Node / frontend
+handwriting-recognition/frontend/node_modules/
+handwriting-recognition/frontend/dist/
+handwriting-recognition/frontend/coverage/
+
 # IDE
 .vscode/
 .idea/

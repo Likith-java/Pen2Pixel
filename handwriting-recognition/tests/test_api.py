@@ -145,6 +145,27 @@ def test_api_startup_does_not_import_training() -> None:
     assert result.stdout.strip() == "[]"
 
 
+def test_config_endpoint() -> None:
+    client = TestClient(create_app(inference_service=StubService()))
+    response = client.get('/config')
+    assert response.status_code == 200
+    body = response.json()
+    assert body['max_bytes'] == load_config()['upload']['max_bytes']
+    assert body['allowed_mime_types'] == ['image/png', 'image/jpeg']
+
+
+def test_frontend_bundle_is_served_when_built() -> None:
+    import pytest
+
+    config = load_config()
+    if not get_path(config, 'paths.frontend_dist').is_dir():
+        pytest.skip('frontend bundle has not been built')
+    client = TestClient(create_app(config=config, inference_service=StubService()))
+    response = client.get('/')
+    assert response.status_code == 200
+    assert 'Pen2Pixel' in response.text
+
+
 def test_integration_with_real_checkpoint_when_available() -> None:
     config = load_config()
     checkpoint = get_path(config, "paths.model_dir") / str(config["inference"]["checkpoint_name"])

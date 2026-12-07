@@ -27,6 +27,7 @@ paths:
   digit_error_report: reports/digit_error_analysis.md
   ctc_final_report: reports/ctc_final_evaluation.md
   inference_report: reports/inference_benchmark.md
+  frontend_dist: handwriting-recognition/frontend/dist
 
 logging:
   level: INFO

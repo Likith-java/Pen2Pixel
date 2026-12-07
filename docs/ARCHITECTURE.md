@@ -36,7 +36,7 @@ The design **fills existing placeholder files in place** and adds new directorie
 | Evaluation | `evaluation/` (new) + `utils/metrics.py` (existing) | CER/WER/exact-line accuracy from shared metric functions; held-out evaluation reports. | Tune on the test split; invent numbers. |
 | Inference | `backend/inference.py` (existing) | Model loading, preprocessing orchestration, decoding, request-scoped results. | Own HTTP routes; trigger training/downloads. |
 | API layer | `backend/app.py` (existing), `api/routes.py` (existing) | App factory, routers, request/response schemas, validation, error mapping, static file serving. | Contain model or preprocessing internals. |
-| Frontend | `frontend/index.html`, `style.css`, `script.js` (existing) | Upload UI, preview, editable result, copy/download, error display. | Hard-code fake predictions; call training endpoints. |
+| Frontend | `frontend/src/` (React 19 + Vite 8) | Upload UI, preview, editable result, copy/download, error display. | Hard-code fake predictions; call training endpoints. |
 | Tests | `tests/` (new) | Unit tests (config, IDX parsing, preprocessing, model shapes, CTC/metrics), API tests with stub model. | Require network, GPU, or trained checkpoints. |
 | Uploaded files | `uploads/` (existing, `.gitkeep` tracked) | Temporary, server-named storage for request images; configurable retention. | Be committed or used as training data without opt-in. |
 
@@ -249,7 +249,7 @@ Rules: one JSON error envelope (`error.code`, `error.message`, `error.details?`,
 | Decoding | Greedy CTC baseline | Simple, deterministic, testable. | Beam search / language model later. |
 | Vocabulary | Config-derived, case-normalized uppercase baseline | Reduces class count and ambiguity. | Loses case information; must verify against IAM transcripts. |
 | API boundary | `backend/app.py` factory + `api/routes.py` routers + `backend/inference.py` facade | Resolves the duplicate-responsibility ambiguity found in M0 without renaming files. | Slight indirection; three small modules instead of one. |
-| Frontend | Plain HTML/CSS/JS, same-origin static files | No build step; matches confirmed stack and empty placeholders. | Less rich than React; acceptable for baseline. |
+| Frontend | React 19 + Vite 8, built bundle served by FastAPI | Explicit owner decision (D-22); component state fits upload/edit workflow; API contract unchanged. | Node/npm and a build step are required; supersedes D-12 for UI. |
 | Configuration | YAML file + typed settings | Human-readable, avoids hard-coded values. | Adds a parser dependency (PyYAML already present globally; must be declared). |
 | Storage | Local upload dir, local checkpoints | Minimal infrastructure; CPU-first. | Must be abstracted before multi-instance scaling. |
 | Dependencies | Pinned runtime, separate dev/test requirements | Reproducibility and smaller runtime surface. | Requires maintenance of pins. |

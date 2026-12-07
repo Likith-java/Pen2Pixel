@@ -9,12 +9,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.errors import ApiError
 from api.routes import router
 from api.schemas import ErrorResponse
 from backend.inference import InferenceService
-from config import load_config
+from config import get_path, load_config
 from utils.logging_config import configure_logging
 
 
@@ -69,6 +70,11 @@ def create_app(
         return _error_response(500, "INTERNAL_ERROR", "An internal error occurred", request_id)
 
     app.include_router(router)
+
+    frontend_dist = get_path(settings, "paths.frontend_dist")
+    if frontend_dist.is_dir():
+        app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
+
     return app
 
 

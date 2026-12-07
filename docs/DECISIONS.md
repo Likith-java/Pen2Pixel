@@ -33,6 +33,7 @@ All decisions below are **PROPOSED** and require explicit owner approval before 
 | D-19 | Local ephemeral uploads; privacy defaults | PROPOSED |
 | D-20 | Greedy CTC decoding baseline | PROPOSED |
 | D-21 | Deferred capabilities register | PROPOSED |
+| D-22 | React frontend (supersedes D-12 for UI) | ACCEPTED (owner-specified) |
 
 ---
 
@@ -192,8 +193,17 @@ All decisions below are **PROPOSED** and require explicit owner approval before 
 
 ---
 
+## D-22 — React frontend (supersedes D-12 for the UI)
+
+- **Context:** D-12 originally selected plain HTML/CSS/JS to avoid unnecessary framework overhead. The owner subsequently specified React.Js as the frontend technology for the product.
+- **Decision:** Use React 19 with Vite 8 and Vitest for the frontend; FastAPI serves the built bundle when present.
+- **Justification:** Explicit owner requirement is sufficient technical justification. Component-based state management fits the upload → preview → edit/copy/download workflow, and Vite gives a standard dev proxy and reproducible build/test tooling.
+- **Alternatives considered:** Plain JS (rejected by explicit product decision); heavier frameworks (unnecessary).
+- **Consequences:** Node/npm and a build step are now frontend prerequisites. D-12 remains valid as the historical decision but is superseded for the UI stack.
+
 ## Decision Change Log
 
 | Date | Change |
 |---|---|
 | 2026-11-25 | Initial decision log created for Milestone 1; all entries PROPOSED pending owner approval. |
+| 2026-12-07 | D-22 added: React frontend adopted per explicit owner decision; D-12 superseded for UI. |

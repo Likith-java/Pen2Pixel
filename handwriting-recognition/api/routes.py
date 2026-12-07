@@ -8,6 +8,7 @@ from fastapi import APIRouter, File, Request, UploadFile
 
 from api.errors import ApiError
 from api.schemas import (
+    ConfigResponse,
     HealthResponse,
     ModelInfoResponse,
     PredictionMetadata,
@@ -26,6 +27,23 @@ def health(request: Request) -> HealthResponse:
         status="ok" if ready else "degraded",
         model_ready=ready,
         version=str(request.app.state.config.get("version", "unknown")),
+    )
+
+
+@router.get("/config", response_model=ConfigResponse)
+def client_config(request: Request) -> ConfigResponse:
+    config = request.app.state.config
+    if not config["api"].get("expose_limits", True):
+        raise ApiError(404, "NOT_FOUND", "Configuration is not exposed")
+    upload = config["upload"]
+    image = config["image"]
+    return ConfigResponse(
+        max_bytes=int(upload["max_bytes"]),
+        allowed_mime_types=list(upload["allowed_mime_types"]),
+        min_width_px=int(image["min_width_px"]),
+        max_width_px=int(image["max_width_px"]),
+        min_height_px=int(image["min_height_px"]),
+        max_height_px=int(image["max_height_px"]),
     )
 
 

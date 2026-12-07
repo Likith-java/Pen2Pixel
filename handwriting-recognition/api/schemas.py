@@ -14,6 +14,16 @@ class HealthResponse(BaseModel):
     version: str
 
 
+class ConfigResponse(BaseModel):
+    success: bool = True
+    max_bytes: int
+    allowed_mime_types: list[str]
+    min_width_px: int
+    max_width_px: int
+    min_height_px: int
+    max_height_px: int
+
+
 class ModelInfoResponse(BaseModel):
     success: bool = True
     model_id: str

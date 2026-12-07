@@ -22,7 +22,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M7 | Model evaluation, error analysis and optimization | **COMPLETED** (writer-independent verification BLOCKED) | CER/WER/exact match correctly implemented; genuine predictions; controlled two-config comparison; test used once; limitations documented | CER 0.9890 / WER 0.9999 on 2,915 HF test lines; model effectively untrained. 37 tests passing. |
 | M8 | Reusable handwriting inference engine | **COMPLETED** (pending owner approval) | Inference independent of training; safe checkpoint loading; cached predictions; typed errors; measured timings; tests pass | 41 tests passing; CPU benchmark recorded; no training imports in inference package. |
 | M9 | FastAPI backend development | **COMPLETED** (pending owner approval) | API layers separated; three endpoints work; validation and error envelopes correct; real uvicorn startup verified; inference integrated; API tests pass; no training imports at startup | 50 tests passing; server smoke test returned health ok, model-info and OpenAPI paths. |
-| M10+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M10 | Pen2Pixel React frontend | **COMPLETED** (pending owner approval) | Frontend works with real backend; output editable; no fake predictions; errors handled; desktop/mobile usable; UI tests pass | 10 Vitest tests + 52 pytest tests passing; production build served by FastAPI. |
+| M11+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -181,6 +182,18 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M10 Verification Summary
+
+- **Objective completed:** Built a React 19 + Vite frontend with upload, drag-and-drop, preview, validation, recognition, editable output, copy/download/clear, accessible controls and responsive layout.
+- **Files created:** `frontend/package.json`, `package-lock.json`, `vite.config.js`, `index.html`, `src/{main.jsx,App.jsx,styles.css,App.test.jsx}`, `src/components/{Header,Hero,Uploader,OutputPanel,Footer}.jsx`, `src/lib/{api.js,format.js}`, `docs/FRONTEND.md`.
+- **Files modified:** `.gitignore`, `configs/default.yaml` (frontend dist path), `api/routes.py` + `api/schemas.py` (`GET /config`), `backend/app.py` (static serving), `tests/test_api.py`, `docs/DECISIONS.md` (D-22), `docs/ARCHITECTURE.md`, `docs/PROJECT_STATUS.md`.
+- **Decision:** React adopted per explicit owner instruction; D-12 superseded for UI. No fake prediction data is ever rendered.
+- **Real verification:** `npm test` → 10 passed; `npm run build` → successful; real uvicorn root `/` → HTTP 200 with Pen2Pixel title, `/health` ok, `/config` max_bytes 10,485,760; Python suite → 52 passed.
+- **Known limitations:** selected CTC checkpoint is effectively untrained; writer independence remains unverifiable for HF mirror; Node/npm required for frontend development.
+- **Next action:** Await owner approval.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -198,3 +211,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-06 | Milestone 7 evaluation and controlled comparison completed; CER 0.9890/WER 0.9999 on genuine test predictions; writer-independence blocked; pending approval. |
 | 2026-12-07 | Milestone 8 reusable inference engine implemented; 41 tests passing; CPU timings measured; pending approval. |
 | 2026-12-07 | Milestone 9 FastAPI backend implemented; 50 tests passing; real uvicorn startup verified; pending approval. |
+| 2026-12-07 | Milestone 10 React frontend implemented and served by FastAPI; 10 UI + 52 API/ML tests passing; pending approval. |
