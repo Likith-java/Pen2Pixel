@@ -1,3 +1,7 @@
+const API_BASE = import.meta.env?.VITE_API_BASE_URL ?? ''
+
+const endpoint = (path) => `${API_BASE}${path}`
+
 export const DEFAULT_LIMITS = {
   max_bytes: 10 * 1024 * 1024,
   allowed_mime_types: ['image/png', 'image/jpeg'],
@@ -9,7 +13,7 @@ export const DEFAULT_LIMITS = {
 
 export async function fetchConfig() {
   try {
-    const response = await fetch('/config')
+    const response = await fetch(endpoint('/config'))
     if (!response.ok) return DEFAULT_LIMITS
     const data = await response.json()
     return { ...DEFAULT_LIMITS, ...data }
@@ -33,7 +37,7 @@ export async function recognizeImage(file) {
   form.append('file', file)
   let response
   try {
-    response = await fetch('/predict', { method: 'POST', body: form })
+    response = await fetch(endpoint('/predict'), { method: 'POST', body: form })
   } catch {
     throw new Error('Backend is unavailable. Start the API and try again.')
   }

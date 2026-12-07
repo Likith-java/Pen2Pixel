@@ -23,7 +23,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M8 | Reusable handwriting inference engine | **COMPLETED** (pending owner approval) | Inference independent of training; safe checkpoint loading; cached predictions; typed errors; measured timings; tests pass | 41 tests passing; CPU benchmark recorded; no training imports in inference package. |
 | M9 | FastAPI backend development | **COMPLETED** (pending owner approval) | API layers separated; three endpoints work; validation and error envelopes correct; real uvicorn startup verified; inference integrated; API tests pass; no training imports at startup | 50 tests passing; server smoke test returned health ok, model-info and OpenAPI paths. |
 | M10 | Pen2Pixel React frontend | **COMPLETED** (pending owner approval) | Frontend works with real backend; output editable; no fake predictions; errors handled; desktop/mobile usable; UI tests pass | 10 Vitest tests + 52 pytest tests passing; production build served by FastAPI. |
-| M11+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M11 | End-to-end integration and QA | **COMPLETED** (system NOT production-ready) | E2E workflow verified with real IAM image; critical tests pass; failure cases correct; no critical security issue in reviewed scope; QA report reflects execution | 59 Python + 10 UI + 1 real E2E tests passing. Blockers: untrained model, no writer IDs, license ambiguity. |
+| M12+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -194,6 +195,20 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M11 Verification Summary
+
+- **Objective completed:** Full technical validation including real frontend→API→model E2E, unit/edge-case tests, performance measurements, security review and code review.
+- **Files created:** `tests/test_edge_cases.py`, `frontend/src/App.integration.test.jsx`, `scripts/qa_performance.py`, `reports/qa_performance.md`, `reports/FINAL_QA_REPORT.md`, `reports/fixtures/real_iam_line.png` (gitignored).
+- **Files modified:** `frontend/src/lib/api.js` (configurable API base), `frontend/package.json` (undici for E2E), `.gitignore` (QA fixtures), `dataset/iam.py`, `training/mnist_digit.py`, `tests/test_line_ctc.py` (unused imports removed), `docs/PROJECT_STATUS.md`.
+- **Tests:** 59 Python passed; 10 UI unit + 1 E2E passed; npm audit 0 vulnerabilities; pip check clean; build successful.
+- **Real E2E:** jsdom React UI posted a real IAM line image to live uvicorn and rendered genuine model output in the editable textarea.
+- **Performance:** model init 21.0 ms; direct inference 45.8 ms; API response 222.3 ms; peak Python tracemalloc 7.71 MB (not RSS).
+- **Bugs fixed:** jsdom/undici multipart mismatch in E2E harness; three unused imports; E2E test now skipped unless API base URL is set.
+- **Production readiness:** **NO**. Blockers: effectively untrained CTC model, unverifiable writer independence, unresolved HF/IAM licensing conflict.
+- **Next action:** Await owner approval; resolve model/data blockers before production claims.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -212,3 +227,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-07 | Milestone 8 reusable inference engine implemented; 41 tests passing; CPU timings measured; pending approval. |
 | 2026-12-07 | Milestone 9 FastAPI backend implemented; 50 tests passing; real uvicorn startup verified; pending approval. |
 | 2026-12-07 | Milestone 10 React frontend implemented and served by FastAPI; 10 UI + 52 API/ML tests passing; pending approval. |
+| 2026-12-07 | Milestone 11 QA completed: 59 Python + 10 UI + 1 real E2E tests passing; report generated; system not production-ready. |

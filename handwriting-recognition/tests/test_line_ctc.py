@@ -9,7 +9,6 @@ from torch.nn import CTCLoss
 
 from config import load_config
 from dataset.iam_dataset import IamLineDataset, load_iam_samples
-from models.crnn_ctc_model import CRNNCTC
 from models.vocab import CTCVocabulary
 from training.ctc_collate import InfeasibleAlignmentError, cnn_output_length, collate_ctc
 from training.line_ctc import build_model, load_line_checkpoint, train_line_ctc

@@ -51,6 +51,9 @@ handwriting-recognition/notebooks/.ipynb_checkpoints/
 # Jupyter
 .ipynb_checkpoints/
 
+# QA fixtures derived from datasets
+reports/fixtures/
+
 # Test and tool caches
 .pytest_cache/
 .ruff_cache/
