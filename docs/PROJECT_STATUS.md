@@ -21,7 +21,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M6 | CNN-BiLSTM-CTC line recognition pipeline | **COMPLETED** (pending owner approval; real IAM training BLOCKED) | Forward pass works; CTC loss valid; CPU training executes; checkpoints resume; validation predictions generated; real measurements logged; IAM test never used | Synthetic IAM-format validation run completed; 35 tests passing. No IAM results claimed. |
 | M7 | Model evaluation, error analysis and optimization | **COMPLETED** (writer-independent verification BLOCKED) | CER/WER/exact match correctly implemented; genuine predictions; controlled two-config comparison; test used once; limitations documented | CER 0.9890 / WER 0.9999 on 2,915 HF test lines; model effectively untrained. 37 tests passing. |
 | M8 | Reusable handwriting inference engine | **COMPLETED** (pending owner approval) | Inference independent of training; safe checkpoint loading; cached predictions; typed errors; measured timings; tests pass | 41 tests passing; CPU benchmark recorded; no training imports in inference package. |
-| M9+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M9 | FastAPI backend development | **COMPLETED** (pending owner approval) | API layers separated; three endpoints work; validation and error envelopes correct; real uvicorn startup verified; inference integrated; API tests pass; no training imports at startup | 50 tests passing; server smoke test returned health ok, model-info and OpenAPI paths. |
+| M10+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -166,6 +167,20 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M9 Verification Summary
+
+- **Objective completed:** Integrated the standalone inference engine with FastAPI using separated routes, schemas, service, config and logging layers.
+- **Files created:** `api/{schemas.py,errors.py}`, `backend/inference.py` (implemented), `backend/app.py` (implemented), `api/routes.py` (implemented), `tests/test_api.py`, `docs/API.md`.
+- **Files modified:** `inference/checkpoint.py` and `inference/engine.py` (expose safe checkpoint metadata for `/model-info`), `docs/PROJECT_STATUS.md`.
+- **Endpoints:** `GET /health`, `GET /model-info`, `POST /predict`, plus FastAPI OpenAPI docs.
+- **Security:** configured upload size limit, declared MIME + actual decoded image validation, in-memory processing (no temp files), CORS from config, generic error messages and structured error envelopes; no authentication added.
+- **Real server check:** uvicorn smoke test on port 8765 returned health `ok`, `model_ready=true`, model_id `ac58f9ce999b`, architecture `cnn_bilstm_ctc`, and OpenAPI paths `/health`, `/model-info`, `/predict`.
+- **Tests:** 50 passed, including mocked endpoint tests, oversized/invalid upload tests, inference-failure tests, OpenAPI schema test, real-checkpoint integration test, and a subprocess test proving no `training.*` modules import at startup.
+- **Known limitations:** current checkpoint is effectively untrained; no confidence score exposed; writer independence remains unverifiable for HF mirror.
+- **Next action:** Await owner approval.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -182,3 +197,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-06 | Teklia IAM-line (Hugging Face) dataset downloaded and verified: declared splits match, zero image-hash overlap; writer-level integrity not verifiable; width cap issue documented. |
 | 2026-12-06 | Milestone 7 evaluation and controlled comparison completed; CER 0.9890/WER 0.9999 on genuine test predictions; writer-independence blocked; pending approval. |
 | 2026-12-07 | Milestone 8 reusable inference engine implemented; 41 tests passing; CPU timings measured; pending approval. |
+| 2026-12-07 | Milestone 9 FastAPI backend implemented; 50 tests passing; real uvicorn startup verified; pending approval. |

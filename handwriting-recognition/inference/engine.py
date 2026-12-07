@@ -70,6 +70,7 @@ class LineRecognizer:
         self.vocabulary = loaded.vocabulary
         self.config = loaded.config
         self.model_id = loaded.model_id
+        self.metadata = dict(loaded.metadata)
         self.model_loading_ms = loaded.load_seconds * 1000.0
 
     def recognize(self, image: Any) -> RecognitionResult:

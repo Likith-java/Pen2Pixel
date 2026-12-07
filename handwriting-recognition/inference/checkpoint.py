@@ -23,6 +23,7 @@ class LoadedCheckpoint:
     model: CRNNCTC
     vocabulary: CTCVocabulary
     config: dict[str, Any]
+    metadata: dict[str, Any]
     model_id: str
     load_seconds: float
 
@@ -93,6 +94,7 @@ def load_checkpoint(
         model=model,
         vocabulary=vocabulary,
         config=dict(checkpoint_config),
+        metadata=dict(payload["metadata"]),
         model_id=_file_digest(path),
         load_seconds=time.perf_counter() - started,
     )
