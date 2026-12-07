@@ -20,7 +20,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M5 | CNN-based handwritten digit recognition (supporting MNIST experiment) | **COMPLETED** (pending owner approval) | Training executes; checkpoint reloads; test metrics from actual predictions; misclassified samples inspectable; tests pass | Accuracy 0.9884 on 10,000 test samples; 31 tests passing. Explicitly not line recognition. |
 | M6 | CNN-BiLSTM-CTC line recognition pipeline | **COMPLETED** (pending owner approval; real IAM training BLOCKED) | Forward pass works; CTC loss valid; CPU training executes; checkpoints resume; validation predictions generated; real measurements logged; IAM test never used | Synthetic IAM-format validation run completed; 35 tests passing. No IAM results claimed. |
 | M7 | Model evaluation, error analysis and optimization | **COMPLETED** (writer-independent verification BLOCKED) | CER/WER/exact match correctly implemented; genuine predictions; controlled two-config comparison; test used once; limitations documented | CER 0.9890 / WER 0.9999 on 2,915 HF test lines; model effectively untrained. 37 tests passing. |
-| M8+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M8 | Reusable handwriting inference engine | **COMPLETED** (pending owner approval) | Inference independent of training; safe checkpoint loading; cached predictions; typed errors; measured timings; tests pass | 41 tests passing; CPU benchmark recorded; no training imports in inference package. |
+| M9+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -151,6 +152,20 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## M8 Verification Summary
+
+- **Objective completed:** Built a standalone inference package with safe checkpoint loading, input validation, cached engine, deterministic greedy decoding, structured responses and measured timings.
+- **Files created:** `inference/{__init__.py,errors.py,validation.py,checkpoint.py,engine.py}`, `scripts/benchmark_inference.py`, `tests/test_inference.py`, `docs/INFERENCE.md`, `reports/inference_benchmark.md`.
+- **Files modified:** `configs/default.yaml` (inference settings and report path), `config/loader.py`, `docs/PROJECT_STATUS.md`; manifests regenerated after config change.
+- **Safety:** `weights_only=True`, architecture/vocabulary/parameter-count checks, CPU-only device selection, no `training.*` imports in inference.
+- **Real benchmark:** model loading 86.2 ms, preprocessing 2.7 ms, inference 10.1 ms, total 12.9 ms mean over 5 calls on an 800×128 grayscale PNG.
+- **Bug fixed during testing:** older checkpoints lack the new `inference` config section; input validation now uses the live config while preprocessing uses the checkpoint config.
+- **Tests:** 41 passed.
+- **Known limitations:** selected checkpoint is effectively untrained; writer independence still unverifiable; no GPU claim.
+- **Next action:** Await owner approval.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -166,3 +181,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-06 | CNN-BiLSTM-CTC line pipeline implemented and synthetically validated; 35 tests passing; real IAM training blocked. |
 | 2026-12-06 | Teklia IAM-line (Hugging Face) dataset downloaded and verified: declared splits match, zero image-hash overlap; writer-level integrity not verifiable; width cap issue documented. |
 | 2026-12-06 | Milestone 7 evaluation and controlled comparison completed; CER 0.9890/WER 0.9999 on genuine test predictions; writer-independence blocked; pending approval. |
+| 2026-12-07 | Milestone 8 reusable inference engine implemented; 41 tests passing; CPU timings measured; pending approval. |

@@ -26,6 +26,7 @@ paths:
   digit_report: reports/digit_evaluation.md
   digit_error_report: reports/digit_error_analysis.md
   ctc_final_report: reports/ctc_final_evaluation.md
+  inference_report: reports/inference_benchmark.md
 
 logging:
   level: INFO
@@ -168,6 +169,12 @@ model:
   cnn_channels: [16, 32]
   lstm_hidden_size: 64
   dropout: 0.1
+
+inference:
+  checkpoint_name: ctc_improved.pt
+  min_intensity_variance: 1.0
+  cache_models: true
+  device: cpu
 
 dataset:
   manifest_dir: reports/manifests

@@ -32,6 +32,7 @@ REQUIRED_SECTIONS = (
     "training",
     "model",
     "dataset",
+    "inference",
 )
 VALID_DEVICES = frozenset({"auto", "cpu", "cuda"})
 VALID_LOG_LEVELS = frozenset({"CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG", "NOTSET"})
@@ -233,6 +234,17 @@ def validate_config(config: Mapping[str, Any]) -> None:
         raise ConfigError("training.line.checkpoint_name must be a non-empty string")
     if not isinstance(line_cfg.get("early_stopping_patience"), int) or line_cfg["early_stopping_patience"] < 0:
         raise ConfigError("training.line.early_stopping_patience must be a non-negative integer")
+
+    inference_cfg = config["inference"]
+    if not isinstance(inference_cfg.get("checkpoint_name"), str) or not inference_cfg["checkpoint_name"]:
+        raise ConfigError("inference.checkpoint_name must be a non-empty string")
+    variance = inference_cfg.get("min_intensity_variance")
+    if not isinstance(variance, (int, float)) or isinstance(variance, bool) or variance < 0:
+        raise ConfigError("inference.min_intensity_variance must be a non-negative number")
+    if not isinstance(inference_cfg.get("cache_models"), bool):
+        raise ConfigError("inference.cache_models must be a boolean")
+    if inference_cfg.get("device") not in {"auto", "cpu"}:
+        raise ConfigError("inference.device must be auto or cpu")
 
     model_cfg = config["model"]
     vocab = model_cfg.get("vocab")
