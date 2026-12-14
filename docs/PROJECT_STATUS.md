@@ -25,7 +25,8 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | M10 | Pen2Pixel React frontend | **COMPLETED** (pending owner approval) | Frontend works with real backend; output editable; no fake predictions; errors handled; desktop/mobile usable; UI tests pass | 10 Vitest tests + 52 pytest tests passing; production build served by FastAPI. |
 | M11 | End-to-end integration and QA | **COMPLETED** (system NOT production-ready) | E2E workflow verified with real IAM image; critical tests pass; failure cases correct; no critical security issue in reviewed scope; QA report reflects execution | 59 Python + 10 UI + 1 real E2E tests passing. Blockers: untrained model, no writer IDs, license ambiguity. |
 | M12 | Deployment, MLOps and professional documentation | **COMPLETED** (pending owner approval) | Install reproducible; API starts; artifacts verifiable; CI configured; docs match implementation; no fabricated metrics/screenshots; licensing documented | Clean-env verification passed; 54 CI-marked Python tests + 10 UI tests; artifact verification PASS for all 3 checkpoints. |
-| M13+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
+| M13 | Final engineering review and interview preparation | **COMPLETED** (review delivered; project itself NOT complete) | Audit written; prioritized findings recorded; 20 defence questions prepared; mock interview started; final summary included | `docs/FINAL_ENGINEERING_REVIEW.md`. Blockers unchanged: untrained CTC model, no writer IDs, licence conflict. |
+| M14+ | Implementation milestones *(not yet defined)* | NOT STARTED | To be defined | — |
 
 ---
 
@@ -243,3 +244,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-07 | Milestone 10 React frontend implemented and served by FastAPI; 10 UI + 52 API/ML tests passing; pending approval. |
 | 2026-12-07 | Milestone 11 QA completed: 59 Python + 10 UI + 1 real E2E tests passing; report generated; system not production-ready. |
 | 2026-12-07 | Milestone 12 deployment/MLOps documentation and CI added; clean-environment verification passed; artifact verifier PASS. |
+| 2026-12-14 | Milestone 13 final engineering review delivered; mock interview started; project not complete due model/evaluation blockers. |
