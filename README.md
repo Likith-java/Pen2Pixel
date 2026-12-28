@@ -4,7 +4,7 @@
 
 Pen2Pixel turns an image of a single handwritten English line into editable digital text. It combines a React web UI, a FastAPI inference service and a PyTorch CNN-BiLSTM-CTC model with CTC decoding.
 
-> **Status:** the engineering stack is integrated and tested. The current CTC checkpoint is **effectively untrained** and must not be presented as a working recognizer. See [Limitations](#15-limitations) and `reports/FINAL_QA_REPORT.md`.
+> **Status:** the engineering stack is integrated and tested. The current CTC checkpoint (`ctc_demo.pt`) produces genuine non-empty predictions but is still inaccurate (CER 0.5744, WER 0.9309 on the HF test split) and writer-independent evaluation remains unverified. See [Limitations](#15-limitations) and `reports/ctc_demo_evaluation.md`.
 
 ---
 
@@ -67,9 +67,16 @@ No dataset images are committed. Attribution and checksums are recorded in `docs
 | Model | Metric | Actual result |
 |---|---|---|
 | Digit CNN | MNIST test accuracy / macro F1 | **0.9884 / 0.9884** (10,000 samples) |
-| CTC improved (HF test) | CER / WER / exact match | **0.9890 / 0.9999 / 0.0000** (2,915 samples) |
+| CTC baseline (HF test) | CER / WER / exact match | 0.9890 / 0.9999 / 0.0000 (2,915 samples) |
+| CTC demo, 3 epochs + augmentation (HF test) | CER / WER / exact match | **0.5744 / 0.9309 / 0.0000** (2,912 evaluated; 3 infeasible excluded) |
 
-These are real measured results from `reports/digit_evaluation.md` and `reports/ctc_final_evaluation.md`. The CTC result shows the model is untrained; no performance claim is made. Writer-independent evaluation is **not** verified for the HF mirror.
+These are real measured results from `reports/digit_evaluation.md`, `reports/ctc_final_evaluation.md` and `reports/ctc_demo_evaluation.md`. The line model is still not accurate enough for production; writer-independent evaluation is **not** verified for the HF mirror.
+
+Genuine API output on `reports/fixtures/real_iam_line.png` (garbled, but non-empty and unedited):
+
+```text
+SSMEDESS IEEHE BETE THAN EMETAETS MERS ANS HEN ANSE , OATS NDED.
+```
 
 ## 9. Installation
 
@@ -100,7 +107,7 @@ result = recognize_line(image_bytes)
 print(result.text, result.to_dict())
 ```
 
-Model artifacts are local and gitignored. See `docs/MODEL_ARTIFACTS.md` and verify with `python scripts/verify_model_artifact.py ctc_improved`.
+Model artifacts are local and gitignored. The default checkpoint is `ctc_demo.pt`. See `docs/MODEL_ARTIFACTS.md` and verify with `python scripts/verify_model_artifact.py ctc_demo`.
 
 ## 12. Backend
 

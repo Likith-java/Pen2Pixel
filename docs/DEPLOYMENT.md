@@ -21,7 +21,7 @@ cd handwriting-recognition\frontend
 npm ci
 npm run build
 cd ..\..
-.venv\Scripts\python.exe scripts/verify_model_artifact.py ctc_improved
+.venv\Scripts\python.exe scripts/verify_model_artifact.py ctc_demo
 ```
 
 `npm ci` requires `frontend/package-lock.json`. The frontend build is optional for API-only deployment; without `dist/`, only the API is served.
