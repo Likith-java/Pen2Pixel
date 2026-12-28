@@ -13,7 +13,7 @@ from typing import Any, Mapping
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 
 from config import get_path, load_config
 from dataset.iam_dataset import IamLineDataset, load_iam_samples
@@ -21,7 +21,7 @@ from evaluation.ctc_metrics import character_error_rate, word_error_rate
 from models.crnn_ctc_model import CRNNCTC
 from models.decoding import greedy_decode_batch
 from models.vocab import CTCVocabulary
-from training.ctc_collate import collate_ctc
+from training.ctc_collate import cnn_output_length, collate_ctc
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,8 +48,36 @@ def build_model(config: Mapping[str, Any], vocabulary: CTCVocabulary) -> CRNNCTC
     )
 
 
-def _collate_fn(config: Mapping[str, Any], vocabulary: CTCVocabulary):
-    return lambda items: collate_ctc(items, config, vocabulary)
+def _feasible_indices(
+    dataset: Any,
+    config: Mapping[str, Any],
+    vocabulary: CTCVocabulary,
+    split_name: str,
+) -> tuple[list[int], list[str]]:
+    """Report and exclude samples where CTC cannot align the target."""
+    target_height = int(config["preprocessing"]["target_height_px"])
+    keep: list[int] = []
+    skipped: list[str] = []
+    for index in range(len(dataset)):
+        item = dataset[index]
+        height, width = item["image"].shape
+        scaled_width = round(width * target_height / height)
+        time_steps = cnn_output_length(scaled_width)
+        text = str(item["transcription"])
+        encoded, _ = vocabulary.encode(text)
+        if not text.strip():
+            skipped.append(f"{split_name}/{item['line_id']}: empty transcription")
+        elif time_steps < len(encoded):
+            skipped.append(
+                f"{split_name}/{item['line_id']}: ctc_time={time_steps} < target_length={len(encoded)}"
+            )
+        else:
+            keep.append(index)
+    return keep, skipped
+
+
+def _collate_fn(config: Mapping[str, Any], vocabulary: CTCVocabulary, augment: bool = False):
+    return lambda items: collate_ctc(items, config, vocabulary, augment=augment)
 
 
 def _validate(
@@ -162,7 +190,6 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
             config, "train", max_samples=line_cfg.get("max_train_samples", config["dataset"].get("hf_train_subset"))
         )
         val_dataset = HFLineDataset(config, "val", max_samples=config["dataset"].get("hf_val_subset"))
-        train_count, val_count = len(train_dataset), len(val_dataset)
         train_issues: list[str] = []
         val_issues: list[str] = []
     elif source == "official":
@@ -172,27 +199,35 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
         val_samples, val_issues = load_iam_samples(config, "val")
         train_dataset = IamLineDataset(train_samples)
         val_dataset = IamLineDataset(val_samples)
-        train_count, val_count = len(train_samples), len(val_samples)
     else:
         raise ValueError(f"unsupported dataset.line_source: {source!r}")
+
+    train_keep, train_skipped = _feasible_indices(train_dataset, config, vocabulary, "train")
+    val_keep, val_skipped = _feasible_indices(val_dataset, config, vocabulary, "val")
+    train_count, val_count = len(train_keep), len(val_keep)
     if not train_count or not val_count:
         raise ValueError(
             "IAM train/val splits are empty or unavailable; "
-            f"train issues: {train_issues[:5]}, val issues: {val_issues[:5]}"
+            f"train issues: {(train_issues + train_skipped)[:5]}, "
+            f"val issues: {(val_issues + val_skipped)[:5]}"
         )
+    if train_skipped or val_skipped:
+        print(f"excluded infeasible samples: train={len(train_skipped)}, val={len(val_skipped)}")
+        for reason in (train_skipped + val_skipped)[:10]:
+            print(f"  {reason}")
 
     loader_cfg = {"batch_size": int(line_cfg["batch_size"]), "shuffle": False, "num_workers": 0}
     train_loader = DataLoader(
-        train_dataset,
+        Subset(train_dataset, train_keep),
         batch_size=loader_cfg["batch_size"],
         shuffle=True,
         generator=torch.Generator().manual_seed(seed),
         num_workers=0,
-        collate_fn=_collate_fn(config, vocabulary),
+        collate_fn=_collate_fn(config, vocabulary, augment=True),
     )
     val_loader = DataLoader(
-        val_dataset,
-        collate_fn=_collate_fn(config, vocabulary),
+        Subset(val_dataset, val_keep),
+        collate_fn=_collate_fn(config, vocabulary, augment=False),
         **loader_cfg,
     )
 
@@ -234,6 +269,8 @@ def train_line_ctc(config: Mapping[str, Any], resume_path: str | Path | None = N
         f"- Model parameters: {parameter_count}",
         f"- Dataset source: {source}",
         f"- Train samples: {train_count}; validation samples: {val_count}",
+        f"- Excluded infeasible: train={len(train_skipped)}, val={len(val_skipped)}",
+        "- Exclusion reasons: empty transcription or CTC target longer than downsampled input",
         f"- Writer IDs available: {source == 'official'}",
         f"- Vocabulary size: {len(vocabulary.chars)}; blank index: {vocabulary.blank_index}",
         f"- Early-stopping patience: {patience}",

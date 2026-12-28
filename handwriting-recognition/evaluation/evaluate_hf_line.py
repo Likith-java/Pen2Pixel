@@ -18,7 +18,7 @@ from matplotlib import pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
+from torch.utils.data import DataLoader, Subset  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "handwriting-recognition"))
@@ -34,7 +34,7 @@ from evaluation.ctc_metrics import (  # noqa: E402
 from models.crnn_ctc_model import CRNNCTC  # noqa: E402
 from models.decoding import greedy_decode_batch  # noqa: E402
 from models.vocab import CTCVocabulary  # noqa: E402
-from training.ctc_collate import collate_ctc  # noqa: E402
+from training.ctc_collate import cnn_output_length, collate_ctc  # noqa: E402
 
 PUNCTUATION = set(".,'?-")
 
@@ -66,7 +66,8 @@ def _error_figure(samples: list[tuple[bytes, str, str]], path: Path) -> None:
 def evaluate(config: Mapping[str, Any], checkpoint_path: Path) -> dict[str, Any]:
     payload = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     vocabulary = CTCVocabulary.from_dict(payload["vocab"])
-    model_cfg = payload["config"]["model"]
+    checkpoint_config = payload["config"]
+    model_cfg = checkpoint_config["model"]
     model = CRNNCTC(
         vocab_size=len(vocabulary.chars),
         cnn_channels=model_cfg["cnn_channels"],
@@ -76,11 +77,22 @@ def evaluate(config: Mapping[str, Any], checkpoint_path: Path) -> dict[str, Any]
     model.load_state_dict(payload["model_state_dict"])
 
     dataset = HFLineDataset(config, "test", max_samples=config.get("evaluation", {}).get("hf_test_subset"))
+    target_height = int(checkpoint_config["preprocessing"]["target_height_px"])
+    feasible: list[int] = []
+    for index in range(len(dataset)):
+        candidate = dataset[index]
+        height, width = candidate["image"].shape
+        time_steps = cnn_output_length(round(width * target_height / height))
+        target_length = len(vocabulary.encode(str(candidate["transcription"]))[0])
+        if str(candidate["transcription"]).strip() and time_steps >= target_length:
+            feasible.append(index)
+    excluded = len(dataset) - len(feasible)
+    print(f"excluded infeasible test samples: {excluded}")
     loader = DataLoader(
-        dataset,
+        Subset(dataset, feasible),
         batch_size=int(config["training"]["line"]["batch_size"]),
         shuffle=False,
-        collate_fn=lambda items: collate_ctc(items, config, vocabulary),
+        collate_fn=lambda items: collate_ctc(items, checkpoint_config, vocabulary),
     )
 
     references: list[str] = []
@@ -111,7 +123,7 @@ def evaluate(config: Mapping[str, Any], checkpoint_path: Path) -> dict[str, Any]
                     correct_std.append(float(image_std))
                 else:
                     wrong_std.append(float(image_std))
-                    index = batch_index * int(config["training"]["line"]["batch_size"]) + row
+                    index = feasible[batch_index * int(config["training"]["line"]["batch_size"]) + row]
                     if len(examples) < 32:
                         examples.append((dataset.image_bytes[index], reference, hypothesis))
                 if _spelling_only_error(reference, hypothesis, {" "}):
@@ -143,7 +155,7 @@ def evaluate(config: Mapping[str, Any], checkpoint_path: Path) -> dict[str, Any]
         "verification report, but that is not a writer-level guarantee.",
         "",
         f"- Checkpoint: `{checkpoint_path}`",
-        f"- Test samples: {metrics['samples']}",
+        f"- Test samples evaluated: {metrics['samples']} (excluded infeasible: {excluded})",
         f"- CER: {metrics['cer']:.4f}",
         f"- WER: {metrics['wer']:.4f}",
         f"- Exact line match rate: {metrics['exact_match_rate']:.4f}",

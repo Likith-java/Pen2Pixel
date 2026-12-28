@@ -11,6 +11,7 @@ from config import load_config
 from dataset.iam_dataset import IamLineDataset, load_iam_samples
 from models.vocab import CTCVocabulary
 from training.ctc_collate import InfeasibleAlignmentError, cnn_output_length, collate_ctc
+from dataset.iam_dataset import IamLineDataset
 from training.line_ctc import build_model, load_line_checkpoint, train_line_ctc
 from tests.ctc_fixture import make_iam_fixture
 
@@ -99,3 +100,26 @@ def test_training_checkpoint_resume_and_predictions(tmp_path) -> None:
     resumed = load_line_checkpoint(second["last_checkpoint"])
     assert resumed["epoch"] == 2
     assert second["final_val_predictions"]
+
+
+def test_augmentation_is_training_only_in_collate(tmp_path) -> None:
+    make_iam_fixture(tmp_path, ["HELLO"])
+    config = _config(tmp_path)
+    config["augmentation"]["enabled"] = True
+    config["augmentation"]["noise_std"] = 60.0
+    config["augmentation"]["probabilities"] = {
+        "rotation": 0.0,
+        "translation": 0.0,
+        "scale": 0.0,
+        "brightness": 0.0,
+        "contrast": 0.0,
+        "noise": 1.0,
+    }
+    vocab = CTCVocabulary.from_config(config)
+    samples, issues = load_iam_samples(config, "train")
+    assert not issues
+    item = IamLineDataset(samples)[0]
+    plain = collate_ctc([item], config, vocab, augment=False)
+    augmented = collate_ctc([item], config, vocab, augment=True)
+    assert plain.images.shape == augmented.images.shape
+    assert not torch.equal(plain.images, augmented.images)

@@ -8,6 +8,7 @@ from typing import Any, Mapping
 import torch
 
 from models.vocab import CTCVocabulary
+from preprocessing.augment import augment_training_image
 from preprocessing.preprocess import preprocess_image
 
 
@@ -35,12 +36,18 @@ def collate_ctc(
     items: list[dict[str, Any]],
     config: Mapping[str, Any],
     vocabulary: CTCVocabulary,
+    augment: bool = False,
 ) -> CTCBatch:
     """Preprocess, pad and encode a batch of IAM line samples."""
     if not items:
         raise ValueError("cannot collate an empty CTC batch")
 
-    samples = [preprocess_image(item["image"].numpy(), config) for item in items]
+    samples: list[Any] = []
+    for index, item in enumerate(items):
+        image_array = item["image"].numpy()
+        if augment:
+            image_array = augment_training_image(image_array, config, index)
+        samples.append(preprocess_image(image_array, config))
     height = samples[0].height
     pad_value = samples[0].pad_value
     max_width = max(sample.input_length for sample in samples)
