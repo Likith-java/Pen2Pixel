@@ -105,6 +105,18 @@ describe('Pen2Pixel frontend', () => {
     expect(screen.queryByLabelText(/Recognized text, editable/i)).toBeNull()
   })
 
+  it('includes the HTTP status when the backend returns a non-JSON error', async () => {
+    fetch.mockImplementation(async (url) => {
+      if (url === '/config') return { ok: false }
+      return { ok: false, status: 500, json: async () => { throw new Error('not json') } }
+    })
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/browse files/i), { target: { files: [pngFile()] } })
+    fireEvent.click(screen.getByRole('button', { name: /start recognition/i }))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toMatch(/HTTP 500/)
+  })
+
   it('reports an unavailable backend clearly', async () => {
     fetch.mockImplementation(async (url) => {
       if (url === '/config') return { ok: true, json: async () => ({}) }

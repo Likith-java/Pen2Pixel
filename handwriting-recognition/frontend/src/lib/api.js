@@ -45,6 +45,9 @@ export async function recognizeImage(file) {
   try {
     payload = await response.json()
   } catch {
+    if (!response.ok) {
+      throw new Error(`Backend returned HTTP ${response.status}. Start the API and try again.`)
+    }
     throw new Error('The server did not return a valid response.')
   }
   if (!response.ok || payload.success === false) {

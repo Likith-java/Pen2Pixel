@@ -97,7 +97,7 @@ Server internals, stack traces and paths are never returned; they are logged wit
 A real uvicorn smoke test returned:
 
 - `/health` → `status=ok`, `model_ready=true`
-- `/model-info` → `model_id=ac58f9ce999b`, `architecture=cnn_bilstm_ctc`
+- `/model-info` → `model_id=bf465bb99b6b`, `architecture=cnn_bilstm_ctc`
 - `/openapi.json` → `/health`, `/model-info`, `/predict`
 
 ## Limitations

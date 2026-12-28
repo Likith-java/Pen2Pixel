@@ -42,6 +42,23 @@ Selected: **improved**, by lower validation CER. No claim of meaningful improvem
 - The selected model is effectively untrained; see `reports/ctc_error_analysis.md`.
 - No beam search or systematic hyperparameter sweep was run; only two controlled configurations were compared.
 
+## Training-only augmentation and CTC feasibility
+
+- `preprocessing/augment.py` is now wired into `collate_ctc(..., augment=True)` and used **only** by the training DataLoader. Validation and inference call `augment=False`; tests verify the difference.
+- Before training, `_feasible_indices` in `training/line_ctc.py` checks every train/validation sample's downsampled CTC time steps against encoded target length. Empty transcriptions and samples where `ctc_time < target_length` are **excluded and counted explicitly** in the training log, rather than crashing mid-epoch or being silently dropped.
+- `collate_ctc` still raises `InfeasibleAlignmentError` if an infeasible sample ever reaches it.
+
+## Follow-up demo run (2026-12-28)
+
+After wiring training-only augmentation and feasibility filtering, a 3-epoch CPU run on 4,000 HF training lines (height 32, lr 0.002, 60,571 parameters) produced `ctc_demo.pt`:
+
+- Validation CER: **0.5232** (down from 0.9897 in the earlier 1-epoch baseline)
+- Test CER: **0.5744**, WER **0.9309**, exact match **0.0000** on 2,912 evaluated lines (3 infeasible lines excluded and reported)
+- All 12 checked test lines produced genuine non-empty predictions (`reports/ctc_demo_predictions.md`), though still garbled
+- Default API checkpoint updated to `ctc_demo.pt`
+
+This is a real improvement in CER/WER and useful output presence, but not production-quality recognition; writer independence remains unverifiable.
+
 ## Known limitations
 
 - No writer IDs → no writer-independent split guarantee.

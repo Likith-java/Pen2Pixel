@@ -57,6 +57,41 @@
       },
       "status": "experimental_not_production"
     },
+    "ctc_demo": {
+      "file": "handwriting-recognition/models/saved/ctc_demo.pt",
+      "size_bytes": 767515,
+      "sha256": "bf465bb99b6ba3f3184a07d08ee049a0c86ad19027936e9d66913a2cb291d1d3",
+      "architecture": "crnn_ctc",
+      "version": "line-ctc-demo-v2",
+      "vocab_size": 42,
+      "blank_index": 42,
+      "parameter_count": 60571,
+      "training_metadata": {
+        "epochs": 3,
+        "batch_size": 8,
+        "learning_rate": 0.002,
+        "train_samples": 3999,
+        "val_samples": 500,
+        "excluded_infeasible_train": 1,
+        "dataset_source": "hf_iam_line",
+        "writer_ids_available": false,
+        "device": "cpu",
+        "seed": 42,
+        "augmentation_enabled": true,
+        "preprocessing_height_px": 32,
+        "best_val_cer": 0.5231757259865971
+      },
+      "evaluation_metadata": {
+        "test_samples_evaluated": 2912,
+        "excluded_infeasible_test": 3,
+        "cer": 0.5744,
+        "wer": 0.9309,
+        "exact_match_rate": 0.0,
+        "writer_independent": false,
+        "source": "reports/ctc_demo_evaluation.md"
+      },
+      "status": "best_available_experimental"
+    },
     "ctc_baseline": {
       "file": "handwriting-recognition/models/saved/ctc_baseline.pt",
       "size_bytes": 767311,

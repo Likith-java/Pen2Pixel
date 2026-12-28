@@ -224,6 +224,16 @@ This document tracks milestones against their acceptance criteria. A milestone i
 
 ---
 
+## Post-review model update (2026-12-28)
+
+- Wired training-only augmentation into `collate_ctc` and added explicit CTC feasibility filtering/reporting in `training/line_ctc.py`.
+- Trained `ctc_demo.pt` for 3 epochs on 4,000 HF train lines (height 32, lr 0.002, augmentation enabled, 1 infeasible train sample excluded): validation CER **0.5232**.
+- Full HF test evaluation: CER **0.5744**, WER **0.9309**, exact match **0.0000** on 2,912 evaluated lines (3 infeasible excluded); genuine non-empty predictions on all 12 checked samples.
+- Switched `inference.checkpoint_name` to `ctc_demo.pt`; updated `model_registry.json` (verification PASS), README, artifact/deployment/reproducibility docs.
+- Still not production quality and writer independence remains unverifiable.
+
+---
+
 ## Change Log
 
 | Date | Change |
@@ -245,3 +255,4 @@ This document tracks milestones against their acceptance criteria. A milestone i
 | 2026-12-07 | Milestone 11 QA completed: 59 Python + 10 UI + 1 real E2E tests passing; report generated; system not production-ready. |
 | 2026-12-07 | Milestone 12 deployment/MLOps documentation and CI added; clean-environment verification passed; artifact verifier PASS. |
 | 2026-12-14 | Milestone 13 final engineering review delivered; mock interview started; project not complete due model/evaluation blockers. |
+| 2026-12-28 | Wired training-only augmentation and CTC feasibility checks; trained `ctc_demo.pt` (CER 0.5744, WER 0.9309); switched default API checkpoint. |

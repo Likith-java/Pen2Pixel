@@ -63,7 +63,7 @@ cd handwriting-recognition\frontend; npm test; npm run build
 Artifact reproduction: run the training commands above, then
 
 ```powershell
-.venv\Scripts\python.exe scripts/verify_model_artifact.py ctc_improved
+.venv\Scripts\python.exe scripts/verify_model_artifact.py ctc_demo
 ```
 
 All preprocessing settings used for training are stored inside each checkpoint; inference reuses them. Input validation settings come from the live config.

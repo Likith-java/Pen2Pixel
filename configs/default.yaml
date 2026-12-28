@@ -172,7 +172,7 @@ model:
   dropout: 0.1
 
 inference:
-  checkpoint_name: ctc_improved.pt
+  checkpoint_name: ctc_demo.pt
   min_intensity_variance: 1.0
   cache_models: true
   device: cpu
